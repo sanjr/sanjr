@@ -145,6 +145,7 @@ footer a{color:var(--muted)}
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div><h3 id="title">एक stock निवडा</h3><div id="subtitle" class="small muted"></div></div>
+        <span id="livePx" class="pill" style="display:none"></span>
         <div class="row">
           <label class="small muted"><input type="checkbox" id="reveal"> पुढचे bars दाखवा</label>
         </div>
@@ -337,6 +338,7 @@ async function analyze(){
     state.data = d;
     $("#subtitle").textContent = `${d.name} · ${d.date} · ${d.now.slice(11)} IST पर्यंतचे 5-मिनिटांचे bars · tick ₹${d.tick} · band ${d.band===null ? "F&O (dynamic)" : d.band===undefined||d.band==="?" ? "?" : d.band+"%"}`;
     drawChart(d); renderSide(d);
+    if(state.mode === "replay") $("#livePx").style.display = "none"; else setTimeout(() => liveTick(false), 300);
     if(currentTab()==="news") loadNews();
   }catch(e){ if(my === analyzeSeq) $("#subtitle").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
@@ -561,6 +563,40 @@ refreshStatus().then(() => {
 });
 loadPaper();
 setInterval(() => { if(state.mode === "live"){ refreshStatus(); } }, 60000);
+
+/* ---------------- live ticks: price + the forming candle every 15 s; full re-plan on each new 5-min bar */
+state.lastSlot = null;
+async function liveTick(force){
+  if(!state.sym || !state.data) return;
+  if(state.mode !== "live" && !force) return;
+  if(!force && !(state.status && state.status.market === "open")) return;
+  try{
+    const r = await api("/api/live", {symbol: state.sym});
+    if(!r.open || r.price == null || r.symbol !== state.sym) return;
+    const el = $("#livePx");
+    const chg = state.data.plan ? r.price - state.data.plan.entry : null;
+    el.style.display = "";
+    el.className = "pill " + (chg == null ? "" : chg >= 0 ? "open" : "closed");
+    el.innerHTML = `<span class="dot"></span>${r.price.toFixed(2)} <span class="small">· ${r.price_time}${chg==null?"":` · ${chg>=0?"+":""}${chg.toFixed(2)} entry पासून`}</span>`;
+    if(r.forming && candles){
+      candles.update({time:r.forming.time, open:r.forming.open, high:r.forming.high, low:r.forming.low, close:r.forming.close});
+      volume.update({time:r.forming.time, value:r.forming.volume, color: css("--line")});
+    }
+    const known = state.data.bars.length ? state.data.bars[state.data.bars.length-1].time : 0;
+    // a 5-minute bar has closed since the last full analysis: re-run the chain
+    // the bar after the last analysed one is finished (or a later one has started)
+    const closedNew = r.forming && ((r.forming.done && r.forming.time > known) || r.forming.time - 300 > known);
+    if(closedNew && !state.analyzing){
+      state.analyzing = true;
+      try{ await analyze(); } finally { state.analyzing = false; }
+    }
+  }catch(e){ /* a missed tick is fine; the next one retries */ }
+}
+setInterval(() => liveTick(false), 15000);
+setInterval(async () => {   // keep open paper positions honest: stop / target / flat-by
+  if(state.mode !== "live" || !(state.status && state.status.open_positions)) return;
+  try{ await api("/api/paper/update", {}, {}); loadPaper(); refreshStatus(); }catch(e){}
+}, 60000);
 </script>
 </body>
 </html>

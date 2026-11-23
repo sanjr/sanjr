@@ -237,6 +237,36 @@ def api_paper_close(q, body):
     return {"message": msg, "ledger": ticket.load_ledger()}
 
 
+def api_live(q):
+    """Light, fast tick for the live page: the last 1-minute price and the 5-minute
+    candle still forming, built from the 1-minute bars inside it."""
+    sym = n.normalize_symbol(q.get("symbol", ""))
+    n.lookup(sym)
+    d, now = when(q)
+    s = n.session(d)
+    if s is None:
+        return {"symbol": sym, "open": False}
+    live = (d == n.now_ist().date() and not q.get("at"))
+    ones = n.history(sym, d, d, minutes=1)
+    # live: include the minute in progress (freshest price); replay: only finished minutes
+    ones = [b for b in ones if (b.t <= now if live else n.bar_end(b) <= now)
+            and datetime.datetime.combine(d, s[0]) <= b.t < datetime.datetime.combine(d, s[1])]
+    traded = [b for b in ones if b.v > 0] or ones
+    if not traded:
+        return {"symbol": sym, "open": True, "price": None}
+    last = traded[-1]
+    slot = n.slot_of(last.t.time())
+    start = datetime.datetime.combine(d, n.slot_time(slot))
+    inside = [b for b in ones if start <= b.t < start + datetime.timedelta(minutes=n.BAR_MIN)]
+    forming = None
+    if inside:
+        forming = {"time": ts(start), "open": inside[0].o, "high": max(b.h for b in inside),
+                   "low": min(b.l for b in inside), "close": inside[-1].c, "volume": sum(b.v for b in inside),
+                   "done": n.bar_end(start) <= now}
+    return {"symbol": sym, "open": True, "price": last.c, "price_time": last.t.strftime("%H:%M"),
+            "now": now.strftime("%H:%M:%S"), "forming": forming, "slot": slot, "live": live}
+
+
 def api_ledger(q):
     led = ticket.load_ledger()
     closed = [p for p in led["positions"] if p["status"] == "closed"]
@@ -280,7 +310,7 @@ def api_config(q, body):
     return api_status({})
 
 
-GET = {"/api/status": api_status, "/api/scan": api_scan, "/api/analyze": api_analyze,
+GET = {"/api/live": api_live, "/api/status": api_status, "/api/scan": api_scan, "/api/analyze": api_analyze,
        "/api/paper": api_ledger, "/api/news": api_news, "/api/deals": api_deals}
 POST = {"/api/paper/fill": api_paper, "/api/paper/update": api_paper_update,
         "/api/paper/close": api_paper_close, "/api/config": api_config}
