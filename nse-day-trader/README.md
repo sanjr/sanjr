@@ -74,6 +74,26 @@ scanner → news → entry → exit → timemachine → budget → risk → brok
    मध्ये fill होतो. Limit order भाव परत येईपर्यंत थांबते.
 9. **`/nse-alerts`**: stop, target आणि 3:05 PM ला alert.
 
+## Website (charts सह dashboard)
+
+सगळे tools तुमच्या browser मध्ये, charts सह:
+
+```bash
+python3 web/app.py --open
+```
+
+किंवा Windows वर `start-dashboard.bat` वर double-click करा (Mac/Linux: `./start-dashboard.sh`).
+Page `http://127.0.0.1:8765` वर उघडते, आणि फक्त तुमच्या computer वरच चालते.
+
+- Candlestick chart वर opening range, entry, stop आणि target च्या रेषा, आणि Time Machine चा fan chart (5/25/50/75/95%)
+- Scanner: एका click ने कोणत्याही stock चा chart आणि संपूर्ण plan
+- Stop / target बदलला की Time Machine, budget आणि risk पुन्हा मोजले जातात
+- **Replay:** जुना दिवस निवडा, −5m / +5m ने वेळ पुढे-मागे करा, आणि "पुढचे bars दाखवा" ने पुढे काय झाले ते पाहा
+- Paper order: Risk PASS असेल आणि तुम्ही **yes** टाइप केले तरच
+- बातम्या, bulk/block deals, paper positions आणि P&L, ⚙ मध्ये तुमच्या मर्यादा
+
+Website आणि Claude दोघे एकच `trader/` folder वापरतात, त्यामुळे दोन्हीकडे एकच हिशोब दिसतो.
+
 ## Skills
 
 | command | काम |
@@ -88,6 +108,7 @@ scanner → news → entry → exit → timemachine → budget → risk → brok
 | `/nse-risk` | तुमच्या मर्यादा, entry ची वेळ, circuit, liquidity: PASS / BLOCK |
 | `/nse-broker` | paper trading (खरे भाव) आणि Zerodha Kite साठी order ticket |
 | `/nse-alerts` | भाव, stop, target किंवा वेळ आली की alert |
+| `/nse-dashboard` | वरची website सुरू करतो |
 
 ## Data कुठून येतो
 
@@ -133,6 +154,8 @@ alerts. Standard-library Python, free public data (Upstox candles, NSE
 archives, Google News). Handles IST, NSE holidays, Muhurat sessions and the
 3:15 PM closing auction. Nothing is ever placed without the user's typed yes;
 paper trading is the default. Not financial advice.
+
+Plus a local web dashboard (`web/app.py`) with TradingView Lightweight Charts (Apache-2.0, bundled in web/vendor).
 
 Credits: the skill-chain design follows Jake Schincariol's MIT-licensed
 day-trader-skill; see THIRD_PARTY_NOTICES.md.
