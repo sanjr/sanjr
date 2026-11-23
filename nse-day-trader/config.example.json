@@ -1,0 +1,19 @@
+{
+  "_note": "Copy to trader/config.json in the folder you trade from and edit. Rupees. Omitted keys use the defaults shown here.",
+  "capital": 100000,
+  "max_loss_per_trade": 500,
+  "daily_loss_limit": 1500,
+  "max_trades_per_day": 3,
+  "max_open_positions": 2,
+  "min_reward_risk": 1.5,
+  "max_position_pct": 50,
+  "leverage": 1,
+  "product": "MIS",
+  "entry_window": ["09:30", "14:30"],
+  "flat_by": "15:05",
+  "min_price": 50,
+  "min_turnover_cr": 10,
+  "paper": true,
+  "broker": "paper",
+  "brokerage": {"per_order": 20, "pct": 0.03, "cnc_free": true}
+}

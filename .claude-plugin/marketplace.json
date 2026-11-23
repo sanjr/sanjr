@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "sanjr",
+  "description": "sanjr's Claude plugins",
+  "owner": {
+    "name": "sanjr",
+    "url": "https://github.com/sanjr"
+  },
+  "plugins": [
+    {
+      "name": "nse-day-trader",
+      "description": "NSE (India) intraday trading skills: scanner, news, bulk/block deals, entry timer, exit planner, 10,000-session time machine, budget with Indian charges, risk manager, paper broker, price alerts.",
+      "source": "./nse-day-trader",
+      "category": "productivity"
+    }
+  ]
+}

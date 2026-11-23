@@ -1,0 +1,133 @@
+{
+ "_source": "Upstox /v2/market/holidays, saved 2026-11-23. Used only when the live list cannot be fetched.",
+ "days": {
+  "2026-01-15": {
+   "desc": "Municipal Corporation Election",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-01-26": {
+   "desc": "Republic Day",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-02-01": {
+   "desc": "Budget Day Session",
+   "type": "SPECIAL_TIMING",
+   "nse": [
+    "09:15",
+    "15:30"
+   ]
+  },
+  "2026-02-19": {
+   "desc": "Chhatrapati Shivaji Maharaj Jayanti",
+   "type": "SETTLEMENT_HOLIDAY",
+   "nse": [
+    "09:15",
+    "15:30"
+   ]
+  },
+  "2026-03-03": {
+   "desc": "Holi",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-03-19": {
+   "desc": "Gudi Padwa",
+   "type": "SETTLEMENT_HOLIDAY",
+   "nse": [
+    "09:15",
+    "15:30"
+   ]
+  },
+  "2026-03-26": {
+   "desc": "Ram Navami",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-03-31": {
+   "desc": "Mahavir Jayanti",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-04-01": {
+   "desc": "Annual Bank Closing",
+   "type": "SETTLEMENT_HOLIDAY",
+   "nse": [
+    "09:15",
+    "15:30"
+   ]
+  },
+  "2026-04-03": {
+   "desc": "Good Friday",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-04-14": {
+   "desc": "Dr. Baba Saheb Ambedkar Jayanti",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-05-01": {
+   "desc": "Maharashtra Day",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-05-28": {
+   "desc": "Bakri Id / Eid-ul-Adha",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-06-26": {
+   "desc": "Muharram",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-08-26": {
+   "desc": "Id-E-Milad",
+   "type": "SETTLEMENT_HOLIDAY",
+   "nse": [
+    "09:15",
+    "15:30"
+   ]
+  },
+  "2026-09-14": {
+   "desc": "Ganesh Chaturthi",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-10-02": {
+   "desc": "Gandhi Jayanti",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-10-20": {
+   "desc": "Dussehra",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-11-08": {
+   "desc": "Diwali Laxmi Pujan",
+   "type": "SPECIAL_TIMING",
+   "nse": [
+    "14:20",
+    "15:30"
+   ]
+  },
+  "2026-11-10": {
+   "desc": "Diwali-Balipratipada",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-11-24": {
+   "desc": "Guru Nanak Jayanti",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  },
+  "2026-12-25": {
+   "desc": "Christmas",
+   "type": "TRADING_HOLIDAY",
+   "nse": null
+  }
+ }
+}
