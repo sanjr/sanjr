@@ -49,10 +49,10 @@
   const params = new URLSearchParams(location.search);
   const PKEY = "programs";
 
-  const DEF = PRACT.find((p) => p.id === "w1");
+  const DEF = PRACT.find((p) => p.id === "s1");
   let S = {
-    mode: "web", file: "html", id: null, tpl: "w1", title: DEF.title,
-    buf: { html: DEF.html, css: DEF.css, js: DEF.js, py: PRACT.find((p) => p.id === "p1").py, stdin: "" },
+    mode: "web", file: "html", id: null, tpl: "s1", title: DEF.title,
+    buf: { html: DEF.html, css: DEF.css, js: DEF.js, py: PRACT.find((p) => p.id === "s2").py, stdin: PRACT.find((p) => p.id === "s2").stdin },
     auto: true, libTab: "tpl", pyOut: []
   };
   const root = document.getElementById("lab");
@@ -61,7 +61,7 @@
   /* ---------- layout ---------- */
   root.innerHTML =
     '<section class="lab-hero"><span class="lh-ic"><i class="fa-solid fa-laptop-code"></i></span><div><h1>' + X.title + "</h1><p>" + X.sub + "</p></div>" +
-    '<div class="lang-badges"><span><i class="fa-brands fa-html5" style="color:#e44d26"></i>HTML</span><span><i class="fa-brands fa-css3-alt" style="color:#264de4"></i>CSS</span><span><i class="fa-brands fa-js" style="color:#c9a100"></i>JavaScript</span><span><i class="fa-brands fa-python" style="color:#3572a5"></i>Python</span></div></section>' +
+    '<a class="btn lib-link" href="programs.html"><i class="fa-solid fa-book-bookmark"></i> 200 Programs</a><div class="lang-badges"><span><i class="fa-brands fa-html5" style="color:#e44d26"></i>HTML</span><span><i class="fa-brands fa-css3-alt" style="color:#264de4"></i>CSS</span><span><i class="fa-brands fa-js" style="color:#c9a100"></i>JavaScript</span><span><i class="fa-brands fa-python" style="color:#3572a5"></i>Python</span></div></section>' +
     '<div class="lab-toolbar"><div class="mode-switch" role="tablist"><button data-mode="web"><i class="fa-solid fa-code"></i> ' + X.web + '</button><button data-mode="python"><i class="fa-brands fa-python"></i> ' + X.python + "</button></div>" +
     '<label class="title-in"><i class="fa-solid fa-heading"></i><input id="pTitle" maxlength="80" placeholder="' + esc(X.titlePh) + '"></label>' +
     '<label class="auto-tg" id="autoWrap"><input type="checkbox" id="autoRun" checked> ' + X.auto + "</label>" +
@@ -171,7 +171,7 @@
       "window.onerror=function(m,u,l){s('error',[(l?'Line '+l+': ':'')+m]);return false;};})();<\/script>";
     const head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="' + base + '">' + hook + "<style>" + (b.css || "") + "</style>";
     const js = b.js ? "<script>" + b.js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>" : "";
-    let html = b.html || "";
+    let html = (b.html || "").replace(/<link[^>]+href=["']style\.css["'][^>]*>/gi, "").replace(/<script[^>]+src=["']script\.js["'][^>]*>\s*<\/script>/gi, "");
     if (/<html[\s>]/i.test(html)) {
       html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + head) : html.replace(/<html[^>]*>/i, (m) => m + "<head>" + head + "</head>");
       return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, js + "</body>") : html + js;
@@ -281,6 +281,7 @@
     const t0 = performance.now();
     loadPy().then((p) => {
       const g = p.globals.get("dict")();
+      g.set("__name__", "__main__");
       return p.runPythonAsync(S.buf.py, { globals: g }).finally(() => g.destroy && g.destroy());
     }).then(() => {
       pyLine("✔ " + X.runFirst + " (" + Math.round(performance.now() - t0) + " ms)", "ok");
@@ -362,8 +363,9 @@
   }
   function newProgram() {
     S.id = null; S.tpl = null; S.title = ""; titleIn.value = "";
-    if (S.mode === "web") setBuffers({ html: "<h1>Hello COPA</h1>\n<p>Start coding…</p>", css: "body { font-family: Arial; padding: 20px; }", js: "" });
-    else { setBuffers({ py: '# Write your Python program here\nprint("Hello COPA")\n' }); S.buf.stdin = ""; S.pyOut = []; }
+    const st = PRACT.find((x) => x.id === (S.mode === "web" ? "s1" : "s2"));
+    if (S.mode === "web") setBuffers({ html: st.html, css: st.css, js: st.js });
+    else { setBuffers({ py: st.py }); S.buf.stdin = st.stdin || ""; S.pyOut = []; }
     setMode(S.mode); drawLib(); titleIn.focus();
     history.replaceState(null, "", "live-practice.html");
   }
@@ -435,8 +437,16 @@
     if (e.key === "Escape" && $("labGrid").classList.contains("fs")) toggleFs();
   });
 
-  if (params.get("p") && mine().some((x) => x.id === params.get("p"))) { S.libTab = "mine"; loadSaved(params.get("p")); }
+  if (params.get("prog") && /^[hcjp]\d{1,3}$/.test(params.get("prog"))) {
+    new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "js/programs-data.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }).then(() => {
+      const g = (window.COPA_PROGRAMS || []).find((x) => x.id === params.get("prog")); if (!g) return;
+      S.tpl = null; S.id = null; S.title = g.t; titleIn.value = g.t;
+      if (g.l === "py") { setBuffers({ py: g.py }); S.buf.stdin = g.in || ""; S.pyOut = []; setMode("python"); }
+      else { setBuffers({ html: g.html || "", css: g.css || "", js: g.js || "" }); setMode("web"); if (g.l === "css") showFile("css"); else if (g.l === "js" && g.js) showFile("js"); }
+      drawLib();
+    }).catch(() => {});
+  } else if (params.get("p") && mine().some((x) => x.id === params.get("p"))) { S.libTab = "mine"; loadSaved(params.get("p")); }
   else if (params.get("t") && PRACT.some((x) => x.id === params.get("t"))) loadTemplate(params.get("t"));
-  else if (params.get("lang") === "python") loadTemplate("p1");
-  else loadTemplate("w1");
+  else if (params.get("lang") === "python") loadTemplate("s2");
+  else loadTemplate("s1");
 })();

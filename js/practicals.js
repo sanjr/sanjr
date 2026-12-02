@@ -1,5 +1,201 @@
 /* COPA Live Practice – ready-made practical programs (HTML/CSS/JS and Python) */
 window.COPA_PRACTICALS = [
+  /* ===================== FULL CODE STRUCTURE (starting point for every new program) ===================== */
+  { id: "s1", lang: "web", cat: "html", title: "Full Code Structure – HTML + CSS + JS",
+    html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- 1. Page information -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="My first complete web page">
+    <meta name="author" content="Your Name">
+    <title>My Web Page</title>
+
+    <!-- 2. Link the CSS file -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 3. Header with navigation -->
+    <header class="site-header">
+        <h1 class="logo">COPA Lab</h1>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <!-- 4. Main content -->
+    <main>
+        <section id="home" class="card">
+            <h2>Welcome</h2>
+            <p>This page has the full structure: <b>HTML</b> for content,
+               <b>CSS</b> for design and <b>JavaScript</b> for actions.</p>
+            <button id="btnHello" class="btn">Click Me</button>
+            <p id="message"></p>
+        </section>
+
+        <section id="about" class="card">
+            <h2>About</h2>
+            <ul>
+                <li>HTML – structure of the page</li>
+                <li>CSS – colours, fonts and layout</li>
+                <li>JavaScript – events and logic</li>
+            </ul>
+        </section>
+
+        <section id="contact" class="card">
+            <h2>Contact</h2>
+            <form id="contactForm">
+                <label for="name">Name</label>
+                <input type="text" id="name" placeholder="Enter your name" required>
+                <button type="submit" class="btn">Send</button>
+            </form>
+        </section>
+    </main>
+
+    <!-- 5. Footer -->
+    <footer class="site-footer">
+        <p>&copy; 2026 COPA Lab. All rights reserved.</p>
+    </footer>
+
+    <!-- 6. Link the JavaScript file (at the end of body) -->
+    <script src="script.js"></script>
+</body>
+</html>`,
+    css: `/* ===== 1. Variables (colours used on the whole page) ===== */
+:root {
+    --primary: #1554e0;
+    --dark: #0b1f4d;
+    --light: #f3f6fc;
+    --radius: 12px;
+}
+
+/* ===== 2. Reset ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== 3. Base styles ===== */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: #222;
+    line-height: 1.6;
+}
+
+/* ===== 4. Header & navigation ===== */
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: var(--dark);
+    color: #fff;
+}
+.site-header nav a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 16px;
+}
+.site-header nav a:hover {
+    color: #ffc21a;
+}
+
+/* ===== 5. Main content ===== */
+main {
+    max-width: 900px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+.card {
+    background: #fff;
+    padding: 20px;
+    margin-bottom: 16px;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+.card h2 {
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+.card ul {
+    padding-left: 20px;
+}
+
+/* ===== 6. Form & button ===== */
+input {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+.btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.btn:hover {
+    opacity: 0.9;
+}
+
+/* ===== 7. Footer ===== */
+.site-footer {
+    text-align: center;
+    padding: 14px;
+    background: var(--dark);
+    color: #ccc;
+}
+
+/* ===== 8. Responsive (mobile) ===== */
+@media (max-width: 600px) {
+    .site-header {
+        flex-direction: column;
+        gap: 8px;
+    }
+}`,
+    js: `// ===== 1. Strict mode (helps to find mistakes) =====
+"use strict";
+
+// ===== 2. Variables / constants =====
+const siteName = "COPA Lab";
+let clickCount = 0;
+
+// ===== 3. Functions =====
+function showMessage(text) {
+    document.getElementById("message").textContent = text;
+}
+
+function greet(name) {
+    return "Hello " + name + ", welcome to " + siteName + "!";
+}
+
+// ===== 4. Events (run code when the user does something) =====
+document.getElementById("btnHello").addEventListener("click", function () {
+    clickCount++;
+    showMessage("Button clicked " + clickCount + " time(s)");
+    console.log("Clicked:", clickCount);
+});
+
+document.getElementById("contactForm").addEventListener("submit", function (event) {
+    event.preventDefault();            // stop the page from reloading
+    const name = document.getElementById("name").value.trim();
+    alert(greet(name));
+    this.reset();
+});
+
+// ===== 5. Code that runs when the page loads =====
+console.log(siteName + " is ready");`
+  },
   /* ===================== WEB : HTML ===================== */
   { id: "w1", lang: "web", cat: "html", title: "My First Web Page",
     html: `<!-- Headings, paragraph, bold, italic -->
@@ -209,6 +405,65 @@ pre { font-size: 18px; color: #1554e0; }`,
 table();` },
 
   /* ===================== PYTHON ===================== */
+  { id: "s2", lang: "python", cat: "py", title: "Python – Full Program Structure",
+    py: `"""
+Program : Student Result
+Author  : Your Name
+About   : Full structure of a Python program –
+          imports, constants, functions, main() and the entry point.
+"""
+
+# ===== 1. Import modules =====
+import math
+
+# ===== 2. Constants (values that do not change) =====
+PASS_MARKS = 40
+SUBJECTS = ["Theory", "Practical", "Employability"]
+
+
+# ===== 3. Functions (small, reusable blocks of code) =====
+def read_marks():
+    """Ask the marks of every subject and return them as a list."""
+    marks = []
+    for subject in SUBJECTS:
+        value = int(input("Enter marks of " + subject + ": "))
+        marks.append(value)
+    return marks
+
+
+def calculate(marks):
+    """Return total, percentage and result."""
+    total = sum(marks)
+    percentage = total / len(marks)
+    result = "PASS" if min(marks) >= PASS_MARKS else "FAIL"
+    return total, percentage, result
+
+
+def show_report(name, marks, total, percentage, result):
+    """Print a neat marksheet."""
+    print("-" * 32)
+    print("Name :", name)
+    for subject, mark in zip(SUBJECTS, marks):
+        print(f"{subject:<15} {mark:>5}")
+    print("-" * 32)
+    print(f"{'Total':<15} {total:>5}")
+    print(f"{'Percentage':<15} {percentage:>5.2f}")
+    print(f"{'Result':<15} {result:>5}")
+    print("Rounded up %  :", math.ceil(percentage))
+
+
+# ===== 4. Main function (the program starts here) =====
+def main():
+    name = input("Enter student name: ")
+    marks = read_marks()
+    total, percentage, result = calculate(marks)
+    show_report(name, marks, total, percentage, result)
+
+
+# ===== 5. Entry point =====
+if __name__ == "__main__":
+    main()
+`, stdin: "Rahul\n78\n85\n64\n" },
   { id: "p1", lang: "python", cat: "py", title: "Python – Hello World & print()",
     py: `# My first Python program
 print("Hello COPA!")

@@ -1,6 +1,6 @@
 /* =========================================================
    COPA MCQ – Study Material hub and its sections
-   <body data-section="hub|syllabus|excel|theory|practical|pdf|video|qbank|reference|papers">
+   <body data-section="hub|syllabus|excel|programs|theory|practical|pdf|video|qbank|reference|papers">
    Admin study material (js/admin.js → Study Material) has a "cat" (category);
    old items without a category count as Theory Notes.
    ========================================================= */
@@ -29,6 +29,8 @@
       t: { en: ["Quick Reference", "Shortcuts & Commands"], hi: ["क्विक रेफरेंस", "शॉर्टकट और कमांड"], mr: ["क्विक रेफरन्स", "शॉर्टकट आणि कमांड्स"] } },
     { k: "papers", page: "previous-papers.html", icon: "fa-file-lines", g: ["#0fa3b1", "#5eead4"],
       t: { en: ["Previous Papers", "Old Question Papers"], hi: ["पिछले प्रश्नपत्र", "पुराने प्रश्नपत्र"], mr: ["मागील प्रश्नपत्रिका", "जुन्या प्रश्नपत्रिका"] } }
+    ,{ k: "programs", page: "programs.html", icon: "fa-code", g: ["#7c2d12", "#f97316"], feat: true,
+      t: { en: ["Practical Programs Library", "200 programs with output – 50 HTML, 50 CSS, 50 JavaScript and 50 Python, from basic to advanced."], hi: ["प्रैक्टिकल प्रोग्राम लाइब्रेरी", "आउटपुट के साथ 200 प्रोग्राम – 50 HTML, 50 CSS, 50 JavaScript और 50 Python, बेसिक से एडवांस तक।"], mr: ["प्रॅक्टिकल प्रोग्राम लायब्ररी", "आउटपुटसह 200 प्रोग्राम – 50 HTML, 50 CSS, 50 JavaScript आणि 50 Python, बेसिक ते ॲडव्हान्स."] } }
   ];
   const TX = {
     en: { hubT: "Study Material", hubS: "Everything you need for the ITI COPA trade – notes, practicals, PDFs, videos, question bank, shortcuts and old papers.", items: "items", item: "item", open: "Open",
@@ -93,7 +95,7 @@
         const T = tt(s), n = count(s.k);
         return '<a class="sh-card' + (s.feat ? " feat" : "") + '" href="' + s.page + '" style="--g1:' + s.g[0] + ";--g2:" + s.g[1] + ";--d:" + i * 60 + 'ms">' +
           '<span class="ic"><i class="fa-solid ' + s.icon + '"></i></span><span class="tx"><b>' + esc(T[0]) + "</b><small>" + esc(T[1]) + "</small></span>" +
-          '<span class="ft"><span class="n">' + esc(s.k === "qbank" ? n + " " + X.qs : s.k === "syllabus" ? "14 LO · 174 " + X.sPr + " · 1200 " + X.hrs : s.k === "excel" ? "49 " + X.xlF + " · Live" : nItems(n)) + '</span><span class="go">' + esc(X.open) + ' <i class="fa-solid fa-arrow-right"></i></span></span>' +
+          '<span class="ft"><span class="n">' + esc(s.k === "qbank" ? n + " " + X.qs : s.k === "syllabus" ? "14 LO · 174 " + X.sPr + " · 1200 " + X.hrs : s.k === "excel" ? "49 " + X.xlF + " · Live" : s.k === "programs" ? "HTML · CSS · JS · Python – 200" : nItems(n)) + '</span><span class="go">' + esc(X.open) + ' <i class="fa-solid fa-arrow-right"></i></span></span>' +
           '<i class="fa-solid ' + s.icon + ' bg" aria-hidden="true"></i></a>';
       }).join("") + "</div>" +
       (recent.length ? '<section class="sh-recent"><h2><i class="fa-solid fa-clock-rotate-left"></i> ' + esc(X.recent) + '</h2><div class="list">' + recent.map((n) => {
@@ -333,6 +335,6 @@
     const h = document.getElementById("qbHead"); if (h) h.innerHTML = head(sec("qbank"));
   }
 
-  ({ hub, syllabus, excel: () => window.COPA_XL && window.COPA_XL(root, head(sec("excel"), '<div class="sy-chips"><span><i class="fa-solid fa-table-cells"></i> 49 ' + esc(X.xlF) + '</span><span><i class="fa-solid fa-bolt"></i> Live sheet</span><span><i class="fa-solid fa-language"></i> EN · हिं · मरा</span></div>')), theory, practical, pdf, video, reference, papers, qbank }[SEC] || hub)();
+  ({ hub, programs: () => window.COPA_PROGS && window.COPA_PROGS(root, head(sec("programs"))), syllabus, excel: () => window.COPA_XL && window.COPA_XL(root, head(sec("excel"), '<div class="sy-chips"><span><i class="fa-solid fa-table-cells"></i> 49 ' + esc(X.xlF) + '</span><span><i class="fa-solid fa-bolt"></i> Live sheet</span><span><i class="fa-solid fa-language"></i> EN · हिं · मरा</span></div>')), theory, practical, pdf, video, reference, papers, qbank }[SEC] || hub)();
   window.COPA_STUDY = { sections: S, sec, tt };
 })();
