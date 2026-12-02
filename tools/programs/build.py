@@ -29,23 +29,28 @@ def run_py(code, stdin):
     return r.stdout.rstrip("\n")
 
 def full_doc(title, html, css, js):
-    """Every web program is shown as a complete HTML document."""
-    if "<html" in html.lower():
+    """Every web program is ONE complete HTML file: CSS inside <style>, JavaScript inside <script>."""
+    ind = lambda code: "\n".join(("  " + l) if l.strip() else "" for l in code.strip("\n").split("\n"))
+    if "<html" in html.lower():                       # already a full document
+        if css:
+            html = re.sub(r"</head>", "<style>\n" + ind(css) + "\n</style>\n</head>", html, count=1, flags=re.I)
+        if js:
+            html = re.sub(r"</body>", "<script>\n" + ind(js) + "\n</script>\n</body>", html, count=1, flags=re.I)
         return html
     head = ["<!DOCTYPE html>", "<html>", "<head>", '<meta charset="UTF-8">', "<title>" + title.replace("&", "&amp;").replace("<", "&lt;") + "</title>"]
     if css:
-        head.append('<link rel="stylesheet" href="style.css">')
+        head += ["<style>", ind(css), "</style>"]
     blocks = "h[1-6]|p|ol|ul|table|div|section|dl|form|details|figure|fieldset|nav|header|main|aside|article|footer|pre|blockquote"
     body = re.sub(r"(</(?:%s)>)(?=<)" % blocks, r"\1\n", html.strip())     # one block per line
     doc = head + ["</head>", "<body>", body]
     if js:
-        doc.append('<script src="script.js"></script>')
+        doc += ["<script>", ind(js), "</script>"]
     return "\n".join(doc + ["</body>", "</html>"])
 
 out = []
 for lang, prefix in (("html", "h"), ("css", "c"), ("js", "j")):
     for i, (lv, title, desc, html, css, js) in enumerate(load("p_" + lang), 1):
-        out.append({"id": prefix + str(i), "l": lang, "lv": lv, "t": title, "d": desc, "html": full_doc(title, html, css, js), "css": css, "js": js})
+        out.append({"id": prefix + str(i), "l": lang, "lv": lv, "t": title, "d": desc, "html": full_doc(title, html, css, js)})
 for i, (lv, title, desc, code, stdin) in enumerate(load("p_py"), 1):
     item = {"id": "p" + str(i), "l": "py", "lv": lv, "t": title, "d": desc, "py": code, "out": run_py(code, stdin)}
     if stdin:
