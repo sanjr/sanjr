@@ -322,10 +322,16 @@
     showFile(FILES[m][0][0]);
     drawOut();
   }
+  /* every web program is shown as a complete HTML document */
+  function fullDoc(title, html, css, js) {
+    if (/<html[\s>]/i.test(html)) return html;
+    return "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>" + esc(title || "My Web Page") + "</title>\n" + (css ? '<link rel="stylesheet" href="style.css">\n' : "") +
+      "</head>\n<body>\n" + html.trim() + "\n" + (js ? '<script src="script.js"></script>\n' : "") + "</body>\n</html>";
+  }
   function loadTemplate(id) {
     const p = PRACT.find((x) => x.id === id); if (!p) return;
     S.tpl = id; S.id = null; S.title = p.title; titleIn.value = p.title;
-    if (p.lang === "web") setBuffers({ html: p.html || "", css: p.css || "", js: p.js || "" });
+    if (p.lang === "web") setBuffers({ html: fullDoc(p.title, p.html || "", p.css, p.js), css: p.css || "", js: p.js || "" });
     else { setBuffers({ py: p.py || "" }); S.buf.stdin = p.stdin || ""; S.pyOut = []; }
     setMode(p.lang);
     drawLib();
@@ -335,7 +341,7 @@
   function loadSaved(id) {
     const p = mine().find((x) => x.id === id); if (!p) return;
     S.id = p.id; S.tpl = p.tpl || null; S.title = p.title; titleIn.value = p.title;
-    if (p.lang === "web") setBuffers({ html: p.html || "", css: p.css || "", js: p.js || "" });
+    if (p.lang === "web") setBuffers({ html: fullDoc(p.title, p.html || "", p.css, p.js), css: p.css || "", js: p.js || "" });
     else { setBuffers({ py: p.py || "" }); S.buf.stdin = p.stdin || ""; S.pyOut = (p.output || []).slice(); }
     setMode(p.lang);
     drawLib();

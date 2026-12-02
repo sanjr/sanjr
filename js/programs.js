@@ -39,7 +39,7 @@
       "['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){s(k,arguments);if(o)o.apply(console,arguments)}});window.onerror=function(m,u,l){s('error',[(l?'Line '+l+': ':'')+m]);};})();<\/script>";
     const head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + hook + "<style>body{font-family:Arial,sans-serif;margin:12px}" + (p.css || "") + "</style>";
     const js = p.js ? "<script>" + p.js.replace(/<\/script/gi, "<\\/script") + "\n<\/script>" : "";
-    let html = p.html || "";
+    let html = (p.html || "").replace(/<link[^>]+href=["']style\.css["'][^>]*>/gi, "").replace(/<script[^>]+src=["']script\.js["'][^>]*>\s*<\/script>/gi, "");
     if (/<html[\s>]/i.test(html)) {
       html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + head) : html.replace(/<html[^>]*>/i, (m) => m + "<head>" + head + "</head>");
       return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, js + "</body>") : html + js;

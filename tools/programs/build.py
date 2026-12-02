@@ -1,7 +1,7 @@
 """Builds js/programs-data.js – 200 practical programs (50 HTML, 50 CSS, 50 JavaScript, 50 Python).
 Python programs are really run here (with the given input) so the stored output is exact.
 Usage:  python3 tools/programs/build.py"""
-import importlib.util, json, pathlib, subprocess, sys, tempfile
+import importlib.util, json, pathlib, re, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -28,10 +28,24 @@ def run_py(code, stdin):
         raise SystemExit("Python program failed:\n" + code + "\n" + r.stderr)
     return r.stdout.rstrip("\n")
 
+def full_doc(title, html, css, js):
+    """Every web program is shown as a complete HTML document."""
+    if "<html" in html.lower():
+        return html
+    head = ["<!DOCTYPE html>", "<html>", "<head>", '<meta charset="UTF-8">', "<title>" + title.replace("&", "&amp;").replace("<", "&lt;") + "</title>"]
+    if css:
+        head.append('<link rel="stylesheet" href="style.css">')
+    blocks = "h[1-6]|p|ol|ul|table|div|section|dl|form|details|figure|fieldset|nav|header|main|aside|article|footer|pre|blockquote"
+    body = re.sub(r"(</(?:%s)>)(?=<)" % blocks, r"\1\n", html.strip())     # one block per line
+    doc = head + ["</head>", "<body>", body]
+    if js:
+        doc.append('<script src="script.js"></script>')
+    return "\n".join(doc + ["</body>", "</html>"])
+
 out = []
 for lang, prefix in (("html", "h"), ("css", "c"), ("js", "j")):
     for i, (lv, title, desc, html, css, js) in enumerate(load("p_" + lang), 1):
-        out.append({"id": prefix + str(i), "l": lang, "lv": lv, "t": title, "d": desc, "html": html, "css": css, "js": js})
+        out.append({"id": prefix + str(i), "l": lang, "lv": lv, "t": title, "d": desc, "html": full_doc(title, html, css, js), "css": css, "js": js})
 for i, (lv, title, desc, code, stdin) in enumerate(load("p_py"), 1):
     item = {"id": "p" + str(i), "l": "py", "lv": lv, "t": title, "d": desc, "py": code, "out": run_py(code, stdin)}
     if stdin:
