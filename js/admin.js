@@ -84,6 +84,7 @@
   const TABS = [
     ["overview", "fa-gauge-high", "Live Dashboard"],
     ["visitors", "fa-earth-asia", "Visitors & Members"],
+    ["apps", "fa-mobile-screen-button", "App Downloads"],
     ["results", "fa-square-poll-vertical", "Exam Results"],
     ["students", "fa-user-graduate", "Students"],
     ["reviews", "fa-star", "Reviews"],
@@ -118,7 +119,7 @@
   }
   function draw() {
     const v = document.getElementById("view");
-    ({ overview, visitors, results, students, reviews: reviewsAdmin, questions, notes, es: esAdmin, social, settings }[tab] || overview)(v);
+    ({ overview, visitors, apps: appDownloads, results, students, reviews: reviewsAdmin, questions, notes, es: esAdmin, social, settings }[tab] || overview)(v);
   }
   function setLive(list) {
     state.live = (list || []).filter(DB.isLive).sort((a, b) => b.startAt - a.startAt);
@@ -228,6 +229,41 @@
       (rows.length ? rows.map((r, i) => "<tr><td>" + (i + 1) + "</td><td><b>" + pageName(r.page) + '</b><span class="sub">' + esc(r.title || "") + "</span></td><td><b>" + r.views + "</b></td><td>" + r.visitors +
         '</td><td><span class="tr"><i style="width:' + (r.views / mx) * 100 + '%"></i></span> <span class="sub" style="display:inline">' + Math.round((r.views / tot) * 100) + "%</span></td></tr>").join("") : '<tr class="empty-row"><td colspan="5">No page hits yet.</td></tr>') +
       "</tbody></table></div></section>";
+  }
+  /* ================= APP DOWNLOADS (MySQL mode) ================= */
+  const ANDROID_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#3DDC84" d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.87 3.23A11.4 11.4 0 0 0 12 8.12c-1.77 0-3.43.38-4.91 1.03L5.22 5.92a.38.38 0 1 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>';
+  const APPLE_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.78.74 2.99.72 1.24-.02 2.02-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.09 1.76-.96 2.79 1.02.08 2.06-.52 2.69-1.27z"/></svg>';
+  let dlDays = 30;
+  function appDownloads(v) {
+    if (DB.mode !== "mysql" || !D.adminDownloads) {
+      v.innerHTML = '<div class="adm-h"><div><h2>App Downloads</h2></div></div><div class="card adm-card"><p><i class="fa-solid fa-circle-info"></i> Download counting works with the <b>MySQL</b> backend (fill in <code>api/config.php</code>).</p></div>';
+      return;
+    }
+    const ranges = [[1, "Today"], [7, "7 days"], [30, "30 days"], [365, "1 year"]];
+    v.innerHTML = '<div class="adm-h"><div><h2>App Downloads</h2><p>Android APK downloads and iPhone "install" taps from <a href="app.html" target="_blank">app.html</a></p></div>' +
+      '<div class="vz-range">' + ranges.map((r) => '<button class="btn btn-sm ' + (r[0] === dlDays ? "btn-primary" : "btn-ghost") + '" data-days="' + r[0] + '">' + r[1] + "</button>").join("") + "</div></div>" +
+      '<div id="dlBody"><p class="empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</p></div>';
+    v.querySelectorAll("[data-days]").forEach((b) => b.addEventListener("click", () => { dlDays = +b.dataset.days; appDownloads(v); }));
+    D.adminDownloads(dlDays).then((d) => {
+      const A = d.summary.android, I = d.summary.ios, R = ranges.find((r) => r[0] === d.days), rl = R ? R[1] : d.days + " days";
+      const card = (cls, logo, name, X, unit) => '<section class="card adm-card dl-card ' + cls + '"><div class="dl-head"><span class="dl-logo">' + logo + "</span><div><h3>" + name + '</h3><span class="sub">' + unit + "</span></div>" +
+        '<b class="dl-big">' + X.all.total + "</b></div>" +
+        '<div class="dl-k"><div><b>' + X.today + "</b><span>Today</span></div><div><b>" + X.week + "</b><span>Last 7 days</span></div><div><b>" + X.month + "</b><span>Last 30 days</span></div><div><b>" + X.all.unique + "</b><span>Unique devices (all time)</span></div></div></section>";
+      const mx = Math.max(1, ...d.daily.map((x) => +x.android + +x.ios));
+      const top = (rows, label, fmt) => '<section class="card adm-card"><h3>' + label + "</h3>" + (rows.length ? '<div class="vz-list">' + rows.map((r) => '<div class="vz-row"><span class="nm">' + fmt(r) + '</span><span class="tr"><i style="width:' + (r.n / Math.max(1, rows[0].n)) * 100 + '%;background:linear-gradient(90deg,#3ddc84,#0fa3b1)"></i></span><b>' + r.n + '</b><span class="sub">' + r.android + " A • " + r.ios + " iOS</span></div>").join("") + "</div>" : '<p class="sub">No downloads yet.</p>') + "</section>";
+      document.getElementById("dlBody").innerHTML =
+        '<div class="adm-grid4 dl-tot">' + kpi(A.all.total + I.all.total, "Total app downloads (all time)", "fa-download", "#1554e0") + kpi(A.range.total + I.range.total, "Downloads (" + rl + ")", "fa-calendar", "#7b3fe4") +
+        kpi(A.today + I.today, "Downloads today", "fa-sun", "#f08c00") + kpi("v" + esc(d.version), "Current app version", "fa-code-branch", "#18a957") + "</div>" +
+        '<div class="adm-grid2">' + card("and", ANDROID_SVG, "Android app", A, "APK downloads") + card("ios", APPLE_SVG, "iPhone / iPad", I, "“Install on iPhone” taps (Add to Home Screen)") + "</div>" +
+        '<section class="card adm-card" style="margin:18px 0"><h3><i class="fa-solid fa-chart-column" style="color:var(--blue-600)"></i> Downloads per day <span class="sub" style="margin-left:8px"><i class="dl-sw and"></i> Android <i class="dl-sw ios"></i> iPhone</span></h3>' +
+        '<div class="vz-days">' + (d.daily.length ? d.daily.map((x) => '<div class="d" title="' + esc(x.day) + ": " + x.android + " Android, " + x.ios + ' iPhone"><b>' + (+x.android + +x.ios) + '</b><div class="dl-stack" style="height:' + Math.max(4, ((+x.android + +x.ios) / mx) * 100) + '%"><i class="ios" style="flex:' + x.ios + '"></i><i class="and" style="flex:' + x.android + '"></i></div><span>' + esc(x.day.slice(8)) + "/" + esc(x.day.slice(5, 7)) + "</span></div>").join("") : '<p class="sub">No downloads yet.</p>') + "</div></section>" +
+        '<div class="adm-grid2">' + top(d.cities, '<i class="fa-solid fa-city" style="color:var(--orange)"></i> Downloads by city', (r) => place(r)) +
+        top(d.states, '<i class="fa-solid fa-map-location-dot" style="color:var(--purple)"></i> Downloads by state', (r) => (r.region || r.country ? flag(r.cc) + esc([r.region, r.country].filter(Boolean).join(", ")) : '<span class="sub">Unknown</span>')) +
+        top(d.devices, '<i class="fa-solid fa-mobile-screen" style="color:var(--green)"></i> Devices', (r) => devIc(r.device) + " " + esc(r.device + " • " + r.os)) + "</div>" +
+        '<section class="card adm-card" style="margin-top:18px"><h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--orange)"></i> Latest downloads</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>Time</th><th>App</th><th>From</th><th>Device</th></tr></thead><tbody>' +
+        (d.recent.length ? d.recent.map((r) => "<tr><td>" + fmtDT(+r.ts) + '</td><td><span class="dl-app ' + (r.app === "ios" ? "ios" : "and") + '">' + (r.app === "ios" ? APPLE_SVG + " iPhone" : ANDROID_SVG + " Android") + '</span><span class="sub">v' + esc(r.ver) + "</span></td><td>" + place(r) + "</td><td>" + devIc(r.device) + " " + esc(r.device) + '<span class="sub">' + esc(r.os + " • " + r.browser) + "</span></td></tr>").join("")
+          : '<tr class="empty-row"><td colspan="4">No downloads yet.</td></tr>') + "</tbody></table></div></section>";
+    }).catch((er) => { document.getElementById("dlBody").innerHTML = '<div class="card adm-card"><p>Could not load downloads: ' + esc(er.message) + "</p></div>"; });
   }
   let vzDays = 7;
   function visitors(v) {

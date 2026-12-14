@@ -6,6 +6,7 @@ DirectoryIndex index.html
   AddType "text/markdown; charset=utf-8" .md
   AddType "text/plain; charset=utf-8" .txt
   AddType "application/json; charset=utf-8" .json
+  AddType application/vnd.android.package-archive .apk
 </IfModule>
 
 # Serve the Markdown version when the client asks for it with "Accept: text/markdown"
@@ -26,6 +27,10 @@ DirectoryIndex index.html
   # HTML pages can come back as Markdown, so caches must key on Accept
   <FilesMatch "\.(html|md)$">
     Header append Vary Accept
+  </FilesMatch>
+  <FilesMatch "\.apk$">
+    Header set Content-Disposition "attachment; filename=COPA-MCQ.apk"
+    Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "^(llms\.txt|server-card\.json)$">
     Header set Access-Control-Allow-Origin "*"

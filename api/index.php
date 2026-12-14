@@ -35,7 +35,7 @@ if (!is_file($cfgFile)) fail('api/config.php is missing.', 500);
 $CFG = require $cfgFile;
 if (!is_array($CFG)) fail('api/config.php is not valid.', 500);
 if (is_file(__DIR__ . '/config.local.php')) { $over = require __DIR__ . '/config.local.php'; if (is_array($over)) $CFG = array_merge($CFG, $over); }   // optional, for testing
-if (empty($CFG['dsn']) && (($CFG['db_pass'] ?? '') === '') && ($_GET['a'] ?? '') !== 'health') fail('Database password is not set in api/config.php.', 500);
+if (empty($CFG['dsn']) && (($CFG['db_pass'] ?? '') === '') && !in_array($_GET['a'] ?? '', ['health', 'dl'], true)) fail('Database password is not set in api/config.php.', 500);
 date_default_timezone_set((string) ($CFG['timezone'] ?? 'Asia/Kolkata'));
 
 /* ---------- database ---------- */
@@ -52,6 +52,7 @@ function db(): PDO {
             $pdo = new PDO($dsn, $CFG['db_user'], $CFG['db_pass'], [PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_TIMEOUT => 5]);
         }
     } catch (Throwable $e) {
+        if (!empty($GLOBALS['SOFT_DB'])) throw $e;
         fail('Could not connect to the database. Check the name, user and password in api/config.php.', 500);
     }
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -64,7 +65,7 @@ function db_driver(): string { global $CFG; return !empty($CFG['dsn']) ? explode
 
 function schema(PDO $pdo): void {
     global $CFG;
-    $flag = __DIR__ . '/.schema-v4-' . substr(md5(($CFG['dsn'] ?? '') . '|' . ($CFG['db_host'] ?? '') . '|' . ($CFG['db_name'] ?? '')), 0, 10);
+    $flag = __DIR__ . '/.schema-v5-' . substr(md5(($CFG['dsn'] ?? '') . '|' . ($CFG['db_host'] ?? '') . '|' . ($CFG['db_name'] ?? '')), 0, 10);
     if (is_file($flag)) return;
     $my = db_driver() === 'mysql';
     $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
@@ -88,12 +89,14 @@ function schema(PDO $pdo): void {
         "CREATE TABLE IF NOT EXISTS copa_google (sub VARCHAR(64) NOT NULL PRIMARY KEY, uid VARCHAR(80) NOT NULL, email VARCHAR(160) NOT NULL DEFAULT '', name VARCHAR(80) NOT NULL DEFAULT '', picture VARCHAR(300) NOT NULL DEFAULT '', created BIGINT NOT NULL DEFAULT 0, last_login BIGINT NOT NULL DEFAULT 0)$tail",
         // website reviews – one per Google account
         "CREATE TABLE IF NOT EXISTS copa_reviews (sub VARCHAR(64) NOT NULL PRIMARY KEY, rid CHAR(16) NOT NULL, name VARCHAR(80) NOT NULL DEFAULT '', picture VARCHAR(300) NOT NULL DEFAULT '', email VARCHAR(160) NOT NULL DEFAULT '', rating TINYINT NOT NULL DEFAULT 5, title VARCHAR(100) NOT NULL DEFAULT '', body TEXT NOT NULL, lang VARCHAR(5) NOT NULL DEFAULT '', status VARCHAR(10) NOT NULL DEFAULT 'ok', reply TEXT NOT NULL, reply_at BIGINT NOT NULL DEFAULT 0, created BIGINT NOT NULL DEFAULT 0, updated BIGINT NOT NULL DEFAULT 0)$tail",
+        // app downloads (Android APK) and iPhone "install" taps
+        "CREATE TABLE IF NOT EXISTS copa_downloads (id CHAR(16) NOT NULL PRIMARY KEY, ts BIGINT NOT NULL DEFAULT 0, day CHAR(10) NOT NULL DEFAULT '', app VARCHAR(10) NOT NULL DEFAULT '', ver VARCHAR(20) NOT NULL DEFAULT '', country VARCHAR(60) NOT NULL DEFAULT '', cc CHAR(2) NOT NULL DEFAULT '', region VARCHAR(80) NOT NULL DEFAULT '', city VARCHAR(80) NOT NULL DEFAULT '', device VARCHAR(10) NOT NULL DEFAULT '', os VARCHAR(20) NOT NULL DEFAULT '', browser VARCHAR(20) NOT NULL DEFAULT '', iph CHAR(16) NOT NULL DEFAULT '')$tail",
         "CREATE TABLE IF NOT EXISTS copa_geo (k CHAR(16) NOT NULL PRIMARY KEY, country VARCHAR(60) NOT NULL DEFAULT '', cc CHAR(2) NOT NULL DEFAULT '', region VARCHAR(80) NOT NULL DEFAULT '', city VARCHAR(80) NOT NULL DEFAULT '', ts BIGINT NOT NULL DEFAULT 0)$tail",
     ];
     foreach ($sql as $s) $pdo->exec($s);
     // indexes (ignore "already exists")
     foreach (['CREATE INDEX copa_results_date ON copa_results (date)', 'CREATE INDEX copa_results_uid ON copa_results (uid)', 'CREATE INDEX copa_live_ts ON copa_live (ts)',
-             'CREATE INDEX copa_visits_ts ON copa_visits (ts)', 'CREATE INDEX copa_visits_day ON copa_visits (day)', 'CREATE INDEX copa_online_ts ON copa_online (ts)', 'CREATE INDEX copa_tokens_uid ON copa_tokens (uid)', 'CREATE INDEX copa_google_uid ON copa_google (uid)', 'CREATE INDEX copa_reviews_rid ON copa_reviews (rid)', 'CREATE INDEX copa_reviews_rating ON copa_reviews (status, rating)'] as $s) {
+             'CREATE INDEX copa_visits_ts ON copa_visits (ts)', 'CREATE INDEX copa_downloads_ts ON copa_downloads (ts)', 'CREATE INDEX copa_visits_day ON copa_visits (day)', 'CREATE INDEX copa_online_ts ON copa_online (ts)', 'CREATE INDEX copa_tokens_uid ON copa_tokens (uid)', 'CREATE INDEX copa_google_uid ON copa_google (uid)', 'CREATE INDEX copa_reviews_rid ON copa_reviews (rid)', 'CREATE INDEX copa_reviews_rating ON copa_reviews (status, rating)'] as $s) {
         try { $pdo->exec($s); } catch (Throwable $e) { /* exists */ }
     }
     @file_put_contents($flag, date('c'));
@@ -408,6 +411,37 @@ function ref_host($v): string { $h = is_scalar($v) ? (string) parse_url((string)
 function settings_get(): ?array {
     $r = q("SELECT data FROM copa_settings WHERE id = 'site'")->fetch();
     return $r ? json_decode($r['data'], true) : null;
+}
+
+/* ---- app download counter: api/index.php?a=dl&app=android  →  counts, then sends the APK
+        (app=ios → counts the tap, then shows the iPhone install steps on app.html) ---- */
+const APP_VERSION = '1.0.0';
+if ($action === 'dl') {
+    $app = ($_GET['app'] ?? '') === 'ios' ? 'ios' : 'android';
+    $to = $app === 'ios' ? '../app.html?ios=1#ios' : '../downloads/COPA-MCQ.apk';
+    header('Cache-Control: no-store');
+    header('Location: ' . $to, true, 302);
+    header('Content-Type: text/html; charset=utf-8');
+    $ua = ua_info();
+    if ($ua['bot'] || (empty($CFG['dsn']) && ($CFG['db_pass'] ?? '') === '')) { echo '<a href="' . $to . '">Continue</a>'; exit; }
+    $GLOBALS['SOFT_DB'] = true;
+    try {
+        $ip = client_ip(); $iph = ip_hash($ip); $id = bin2hex(random_bytes(8));
+        if ((int) q('SELECT COUNT(*) AS c FROM copa_downloads WHERE iph = ? AND ts > ?', [$iph, now_ms() - 3600000])->fetch()['c'] >= 20) exit;   // flood guard
+        $g = geo_cached($ip) ?? ['country' => '', 'cc' => '', 'region' => '', 'city' => ''];
+        put('copa_downloads', array_merge(['id' => $id, 'ts' => now_ms(), 'day' => date('Y-m-d'), 'app' => $app, 'ver' => APP_VERSION], $g,
+            ['device' => $ua['device'], 'os' => $ua['os'], 'browser' => $ua['browser'], 'iph' => $iph]));
+        if ($g['country'] === '' && $g['cc'] === '') {   // look the place up after the browser got the redirect
+            ignore_user_abort(true);
+            header('Content-Length: 0'); header('Connection: close');
+            if (function_exists('litespeed_finish_request')) litespeed_finish_request();
+            elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+            else { @ob_end_flush(); flush(); }
+            $g = geo_fetch($ip);
+            q('UPDATE copa_downloads SET country = ?, cc = ?, region = ?, city = ? WHERE id = ?', [$g['country'], $g['cc'], $g['region'], $g['city'], $id]);
+        }
+    } catch (Throwable $e) { /* never block the download */ }
+    exit;
 }
 
 /* =========================================================
@@ -744,6 +778,23 @@ switch ($action) {
             'memberPlaces' => q("SELECT city, region, country, cc, COUNT(DISTINCT uid) AS visitors, COUNT(*) AS views FROM copa_visits $W AND uid <> '' GROUP BY city, region, country, cc ORDER BY visitors DESC, views DESC LIMIT 40", $A)->fetchAll(),
             'memberList' => $mlist,
         ]);
+    }
+    case 'downloads': {
+        need_admin();
+        $days = max(1, min(365, (int) ($_GET['days'] ?? 30)));
+        $from = $days === 1 ? strtotime('today') * 1000 : now_ms() - $days * 86400000;
+        $cnt = function (string $app, int $f) {
+            $r = q("SELECT COUNT(*) AS n, COUNT(DISTINCT iph) AS u FROM copa_downloads WHERE app = ? AND ts >= ?", [$app, $f])->fetch();
+            return ['total' => (int) $r['n'], 'unique' => (int) $r['u']];
+        };
+        $sum = [];
+        foreach (['android', 'ios'] as $a) $sum[$a] = ['all' => $cnt($a, 0), 'today' => $cnt($a, strtotime('today') * 1000)['total'],
+            'week' => $cnt($a, now_ms() - 7 * 86400000)['total'], 'month' => $cnt($a, now_ms() - 30 * 86400000)['total'], 'range' => $cnt($a, $from)];
+        $grp = fn(string $cols, int $lim = 30) => q("SELECT $cols, SUM(CASE WHEN app = 'android' THEN 1 ELSE 0 END) AS android, SUM(CASE WHEN app = 'ios' THEN 1 ELSE 0 END) AS ios, COUNT(*) AS n FROM copa_downloads WHERE ts >= ? GROUP BY $cols ORDER BY n DESC LIMIT $lim", [$from])->fetchAll();
+        out(['days' => $days, 'version' => APP_VERSION, 'summary' => $sum,
+            'daily' => q("SELECT day, SUM(CASE WHEN app = 'android' THEN 1 ELSE 0 END) AS android, SUM(CASE WHEN app = 'ios' THEN 1 ELSE 0 END) AS ios FROM copa_downloads WHERE ts >= ? GROUP BY day ORDER BY day", [now_ms() - max($days, 14) * 86400000])->fetchAll(),
+            'cities' => $grp('city, region, country, cc'), 'states' => $grp('region, country, cc'), 'devices' => $grp('device, os', 12),
+            'recent' => q('SELECT ts, app, ver, city, region, country, cc, device, os, browser FROM copa_downloads ORDER BY ts DESC LIMIT 100')->fetchAll()]);
     }
     case 'student_pin': {   // admin resets a student's PIN (student forgot it)
         if ($method !== 'POST') fail('POST only', 405);

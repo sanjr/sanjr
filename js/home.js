@@ -218,6 +218,17 @@
     "<ul><li>" + X.tests + ": <b>" + st.tests + "</b></li><li>" + X.avg + ": <b>" + st.avg + "%</b></li><li>" + X.prac + ": <b>" + st.practiced + "</b></li></ul></div>" +
     '<a class="lp-btn w sm" style="margin-top:16px;width:100%" href="dashboard.html">' + t("viewReport") + ' <i class="fa-solid fa-arrow-right"></i></a></div></div></div></section>' +
 
+    /* MOBILE APP */
+    (function () {
+      const AA = { en: ["Get the COPA MCQ app", "Practise MCQs, give CBT mock tests and read notes on your phone – one tap from your home screen.", ["Light – about 130 KB", "English, हिंदी, मराठी", "Always the latest questions"], "See install steps"],
+        hi: ["COPA MCQ ऐप पाएँ", "फ़ोन पर MCQ अभ्यास, CBT मॉक टेस्ट और नोट्स – होम स्क्रीन से एक टैप में।", ["हल्का – लगभग 130 KB", "English, हिंदी, मराठी", "हमेशा नए प्रश्न"], "इंस्टॉल करने के चरण देखें"],
+        mr: ["COPA MCQ ॲप मिळवा", "फोनवर MCQ सराव, CBT मॉक टेस्ट आणि नोट्स – होम स्क्रीनवरून एका टॅपमध्ये.", ["हलके – सुमारे 130 KB", "English, हिंदी, मराठी", "नेहमी नवीन प्रश्न"], "इंस्टॉल करण्याच्या स्टेप्स पहा"] };
+      const A = AA[L] || AA.en;
+      return '<section class="lp-sec lp-app"><div class="lp-wrap"><div class="lp-appbox rv"><div class="lp-app-ic"><img src="assets/img/icon-192.png" width="96" height="96" alt="COPA MCQ app icon" loading="lazy"></div>' +
+        "<div class=\"lp-app-tx\"><h2>" + A[0] + "</h2><p>" + A[1] + "</p><ul>" + A[2].map((x) => '<li><i class="fa-solid fa-circle-check"></i> ' + x + "</li>").join("") + "</ul>" +
+        C.appBadges(true) + '<a class="lp-app-more" href="app.html">' + A[3] + ' <i class="fa-solid fa-arrow-right"></i></a></div></div></div></section>';
+    })() +
+
     /* REVIEWS (filled from the server) */
     '<section class="lp-sec lp-testi" id="lpTesti" hidden><div class="lp-wrap"><div class="lp-head rv"><div><h2>' + esc(X.testiH) + "</h2><p>" + esc(X.testiS) + '</p></div><div class="lp-testi-btns"><a class="lp-btn w sm" href="reviews.html#rvWrite"><i class="fa-solid fa-pen-to-square"></i> ' + esc(X.writeRev) + '</a><a class="lp-btn p sm" href="reviews.html">' + esc(X.allRev) + ' <i class="fa-solid fa-arrow-right"></i></a></div></div><div class="lp-testi-grid" id="lpTestiG"></div></div></section>' +
 
@@ -227,7 +238,7 @@
 
     /* FOOTER */
     '<footer class="lp-foot"><div class="lp-wrap"><div class="cols"><div><a class="lp-logo" href="index.html"><img class="mk-img" src="assets/img/logo.webp" width="256" height="205" alt="COPA MCQ logo"><span>COPA<b> MCQ</b>.</span></a><p>' + X.footP + "</p>" +
-    '<div class="lp-soc">' + (function () { const c = C.social.cfg(); return C.social.list.filter((x) => c[x[0]]).map((x) => '<a href="' + C.esc(c[x[0]]) + '" target="_blank" rel="noopener" aria-label="' + x[1] + '"><i class="fa-brands fa-' + x[0] + '"></i></a>').join(""); })() + "</div></div>" +
+    '<div class="lp-soc">' + (function () { const c = C.social.cfg(); return C.social.list.filter((x) => c[x[0]]).map((x) => '<a href="' + C.esc(c[x[0]]) + '" target="_blank" rel="noopener" aria-label="' + x[1] + '"><i class="fa-brands fa-' + x[0] + '"></i></a>').join(""); })() + "</div>" + C.appBadges(false, "f-app") + "</div>" +
     "<div><h5>" + X.fh[0] + "</h5><ul>" + [["modules.html", 0], ["study.html", 1], [C.modulePage(15), 2], [C.modulePage(11), 3]].map((a) => '<li><a href="' + a[0] + '">' + X.fl1[a[1]] + "</a></li>").join("") + "</ul></div>" +
     "<div><h5>" + X.fh[1] + "</h5><ul>" + [["exam.html", 0], ["exam.html", 1], ["dashboard.html", 2], ["dashboard.html", 3]].map((a) => '<li><a href="' + a[0] + '">' + X.fl2[a[1]] + "</a></li>").join("") + "</ul></div>" +
     "<div><h5>" + X.fh[2] + "</h5><ul>" + [["about.html", X.fl3[0]], ["about.html#contact", X.fl3[1]], ["privacy.html", "Privacy Policy"], ["terms.html", "Terms & Conditions"], ["admin.html", '<i class="fa-solid fa-user-shield"></i> Admin Login']].map((a) => '<li><a href="' + a[0] + '">' + a[1] + "</a></li>").join("") + "</ul></div></div>" +

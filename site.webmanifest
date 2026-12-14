@@ -1,12 +1,28 @@
 {
   "name": "COPA MCQ",
   "short_name": "COPA MCQ",
-  "start_url": "index.html",
+  "start_url": "index.html?source=homescreen",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0b1f4d",
   "icons": [
-    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ]
+    {
+      "src": "assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/",
+  "scope": "./",
+  "description": "Free ITI COPA MCQ practice, CBT mock tests and study material in English, Hindi and Marathi.",
+  "lang": "en",
+  "orientation": "any",
+  "related_applications": []
 }

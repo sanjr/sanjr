@@ -30,7 +30,7 @@
     en: {
       readNotes: "Read full notes", printNotes: "Print", netErr: "Could not connect to the server. Check your internet and try again.", gOr: "or", gStep: "One more step", gStepNote: "Enter your Roll No once. Next time just tap “Sign in with Google”.", gLinkPin: "This Roll No already has an account. Enter its 4-digit PIN once to connect your Google account.", gContinue: "Continue", sessionEnded: "Please log in again.",
       noPrograms: "No practicals saved yet. Open Live Practice, write a program and click Save.", 
-      livePractice: "Live Practice", typing: "Typing Lab", es: "ES", reviews: "Reviews", myPracticals: "My Live Practicals", 
+      livePractice: "Live Practice", typing: "Typing Lab", es: "ES", app: "App", reviews: "Reviews", myPracticals: "My Live Practicals", 
       whyAns: "Explanation", 
       pin: "4-digit PIN", pinNote: "Remember your Roll No. and PIN – you need them to log in again on this computer.", createAcc: "Create Account", pinErr: "PIN must be exactly 4 digits.", rollExists: "This Roll No. is already registered. Please login.", noAccount: "No account found for this Roll No. Please register first.", wrongPin: "Wrong PIN. Please try again.",
       myDash: "My Dashboard", hello: "Hello", memberSince: "Member since", lastLogin: "Last login", passed: "Passed", failed: "Failed", passRate: "Pass Rate", lastScore: "Last Score",
@@ -97,7 +97,7 @@
     hi: {
       readNotes: "पूरे नोट्स पढ़ें", printNotes: "प्रिंट", netErr: "सर्वर से कनेक्ट नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।", gOr: "या", gStep: "बस एक कदम और", gStepNote: "एक बार अपना रोल नंबर लिखें। अगली बार सिर्फ “Google से साइन इन” दबाएँ।", gLinkPin: "इस रोल नंबर का खाता पहले से है। Google जोड़ने के लिए एक बार उसका 4 अंकों का PIN डालें।", gContinue: "आगे बढ़ें", sessionEnded: "कृपया फिर से लॉगिन करें।",
       noPrograms: "अभी कोई प्रैक्टिकल सेव नहीं। लाइव प्रैक्टिस खोलें, प्रोग्राम लिखें और Save दबाएँ।", 
-      livePractice: "लाइव प्रैक्टिस", typing: "टाइपिंग लैब", es: "ES", reviews: "समीक्षाएँ", myPracticals: "मेरे लाइव प्रैक्टिकल", 
+      livePractice: "लाइव प्रैक्टिस", typing: "टाइपिंग लैब", es: "ES", app: "ऐप", reviews: "समीक्षाएँ", myPracticals: "मेरे लाइव प्रैक्टिकल", 
       whyAns: "व्याख्या", 
       pin: "4 अंकों का PIN", pinNote: "अपना रोल नं. और PIN याद रखें – इस कंप्यूटर पर दोबारा लॉगिन के लिए इनकी ज़रूरत होगी।", createAcc: "अकाउंट बनाएँ", pinErr: "PIN ठीक 4 अंकों का होना चाहिए।", rollExists: "यह रोल नं. पहले से रजिस्टर है। कृपया लॉगिन करें।", noAccount: "इस रोल नं. का कोई अकाउंट नहीं मिला। पहले रजिस्टर करें।", wrongPin: "गलत PIN। फिर से कोशिश करें।",
       myDash: "मेरा डैशबोर्ड", hello: "नमस्ते", memberSince: "सदस्य बने", lastLogin: "पिछला लॉगिन", passed: "उत्तीर्ण", failed: "अनुत्तीर्ण", passRate: "उत्तीर्ण दर", lastScore: "पिछला स्कोर",
@@ -164,7 +164,7 @@
     mr: {
       readNotes: "संपूर्ण नोट्स वाचा", printNotes: "प्रिंट", netErr: "सर्व्हरशी कनेक्ट होऊ शकले नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.", gOr: "किंवा", gStep: "फक्त एक पायरी", gStepNote: "एकदा तुमचा रोल नंबर लिहा. पुढच्या वेळी फक्त “Google ने साइन इन” दाबा.", gLinkPin: "या रोल नंबरचे खाते आधीच आहे. Google जोडण्यासाठी एकदा त्याचा 4 अंकी PIN टाका.", gContinue: "पुढे जा", sessionEnded: "कृपया पुन्हा लॉगिन करा.",
       noPrograms: "अजून एकही प्रॅक्टिकल सेव्ह नाही. लाइव्ह प्रॅक्टिस उघडा, प्रोग्राम लिहा आणि Save दाबा.", 
-      livePractice: "लाइव्ह प्रॅक्टिस", typing: "टायपिंग लॅब", es: "ES", reviews: "रिव्ह्यू", myPracticals: "माझे लाइव्ह प्रॅक्टिकल", 
+      livePractice: "लाइव्ह प्रॅक्टिस", typing: "टायपिंग लॅब", es: "ES", app: "ॲप", reviews: "रिव्ह्यू", myPracticals: "माझे लाइव्ह प्रॅक्टिकल", 
       whyAns: "स्पष्टीकरण", 
       pin: "4 अंकी PIN", pinNote: "तुमचा रोल नं. आणि PIN लक्षात ठेवा – या संगणकावर पुन्हा लॉगिनसाठी ते लागतील.", createAcc: "अकाउंट तयार करा", pinErr: "PIN बरोबर 4 अंकांचा असावा.", rollExists: "हा रोल नं. आधीच नोंदणीकृत आहे. कृपया लॉगिन करा.", noAccount: "या रोल नं. चे अकाउंट सापडले नाही. आधी नोंदणी करा.", wrongPin: "चुकीचा PIN. पुन्हा प्रयत्न करा.",
       myDash: "माझा डॅशबोर्ड", hello: "नमस्कार", memberSince: "सदस्य झाल्यापासून", lastLogin: "शेवटचे लॉगिन", passed: "उत्तीर्ण", failed: "अनुत्तीर्ण", passRate: "उत्तीर्ण दर", lastScore: "शेवटचे गुण",
@@ -655,8 +655,25 @@
     { k: "es", href: "es.html", icon: "fa-user-tie" },
     { k: "dashboard", href: "dashboard.html", icon: "fa-gauge-high" },
     { k: "reviews", href: "reviews.html", icon: "fa-star" },
-    { k: "about", href: "about.html", icon: "fa-circle-info" }
+    { k: "about", href: "about.html", icon: "fa-circle-info" },
+    { k: "app", href: "app.html", icon: "fa-mobile-screen-button" }
   ];
+  /* official-style store logos + download badges (footer, home page, app.html) */
+  const IN_APP = /COPAMCQApp/.test(navigator.userAgent);
+  if (IN_APP) document.documentElement.classList.add("in-app");
+  const STORE_LOGO = {
+    android: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3DDC84" d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.87 3.23A11.4 11.4 0 0 0 12 8.12c-1.77 0-3.43.38-4.91 1.03L5.22 5.92a.38.38 0 1 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>',
+    apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.78.74 2.99.72 1.24-.02 2.02-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.09 1.76-.96 2.79 1.02.08 2.06-.52 2.69-1.27z"/></svg>'
+  };
+  const BADGE_T = { en: ["Download for", "Install on"], hi: ["डाउनलोड करें", "इंस्टॉल करें"], mr: ["डाउनलोड करा", "इंस्टॉल करा"] };
+  /* direct=true → the buttons download / open the steps; false → they go to app.html */
+  function appBadges(direct, cls) {
+    const B = BADGE_T[lang] || BADGE_T.en;
+    const a = direct ? ROOT + "api/index.php?a=dl&app=android" : ROOT + "app.html#android";
+    const i = direct ? ROOT + "api/index.php?a=dl&app=ios" : ROOT + "app.html#ios";
+    return '<div class="app-badges ' + (cls || "") + '"><a class="app-badge and" href="' + a + '"' + (direct ? ' rel="nofollow"' : "") + '>' + STORE_LOGO.android + '<span><small>' + B[0] + '</small><b>Android</b></span></a>' +
+      '<a class="app-badge ios" href="' + i + '"' + (direct ? ' rel="nofollow"' : "") + '>' + STORE_LOGO.apple + '<span><small>' + B[1] + '</small><b>iPhone</b></span></a></div>';
+  }
   function renderShell(active) {
     if (active === "results") active = "dashboard";
     if (active === "contact") active = "about";
@@ -686,6 +703,7 @@
         '<footer class="site-footer"><div class="f-copy">© 2019 - ' + Math.max(2026, new Date().getFullYear()) + " <b>COPA MCQ</b>. " + t("footerRights") +
         '<br><span class="f-dev">Developed &amp; Designed by : <b>Sanjay Rathod</b> (CI - COPA)</span></div>' +
         '<nav class="f-links" aria-label="Footer"><a href="' + ROOT + 'about.html">' + t("about") + '</a><a href="' + ROOT + 'privacy.html">Privacy Policy</a><a href="' + ROOT + 'terms.html">Terms</a><a href="' + ROOT + 'admin.html"><i class="fa-solid fa-user-shield"></i> Admin</a><a href="' + ROOT + 'about.html#contact">' + t("contact") + "</a></nav>" +
+        appBadges(false, "f-app") +
         '<div class="socials">' + (function () { const c = socialCfg(); return SOC.filter((x) => c[x[0]]).map((x) => '<a class="' + SC[x[0]] + '" href="' + esc(c[x[0]]) + '" target="_blank" rel="noopener" aria-label="' + x[1] + '"><i class="fa-brands fa-' + x[0] + '"></i></a>').join(""); })() + "</div></footer>";
     }
     fitHeader();
@@ -769,6 +787,7 @@
     t, modName, esc, fmtTime, shuffle, pad, store, toast, modal,
     google: { on: () => googleOn(), load: () => loadGsi(), clientId: GCID }, server: SRV,
     social: { cfg: socialCfg, list: SOC, logo: socLogo },
+    appBadges, STORE_LOGO, IN_APP,
     PASS, explain, renderNotes, notesFor, sanitizeHTML, noteHTML, renderShell, setLang, onLang, applyStatic, getProfile, openLogin, logout, getStats, moduleProgress, qBlock, optText
   };
 

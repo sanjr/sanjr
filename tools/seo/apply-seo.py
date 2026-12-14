@@ -220,6 +220,15 @@ page("live-practice.html", t, d, "COPA practical, ITI COPA practical online, HTM
        "featureList": ["HTML, CSS and JavaScript live preview", "Python 3 in the browser", "Code suggestions", "Python errors explained in English, Hindi and Marathi", "Save programs"]}],
      prio="0.8")
 
+t = "COPA MCQ App – Download for Android & iPhone (Free)"
+d = "Download the free COPA MCQ app: Android APK (about 130 KB) and iPhone / iPad install from Safari. COPA MCQs, CBT mock tests and notes in English, Hindi and Marathi."
+page("app.html", t, d, "COPA MCQ app, COPA app download, ITI COPA app, COPA MCQ APK, COPA app for Android, COPA app iPhone",
+     [webpage("app.html", t, d), crumbs(("Home", ""), ("App", "app.html")),
+      {"@type": "MobileApplication", "@id": SITE + "/app.html#app", "name": "COPA MCQ", "operatingSystem": "Android 6.0+, iOS (Safari web app)",
+       "applicationCategory": "EducationalApplication", "softwareVersion": "1.0.0", "fileSize": "130KB", "inLanguage": ["en", "hi", "mr"],
+       "downloadUrl": SITE + "/downloads/COPA-MCQ.apk", "installUrl": SITE + "/app.html", "image": LOGO, "publisher": {"@id": SITE + "/#org"},
+       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}], prio="0.7", freq="monthly")
+
 t = "About COPA MCQ – Free ITI COPA Trade Learning Platform | Contact"
 d = "About COPA MCQ, the free ITI COPA learning platform by Sanjay Rathod (CI - COPA): MCQ practice, CBT mock tests and live coding for COPA trainees. Contact us."
 page("about.html", t, d, "about COPA MCQ, COPA MCQ contact, " + COMMON_KW,
@@ -255,6 +264,8 @@ def head_block(path, P):
     ]
     if P["kw"]:
         lines.append(f'<meta name="keywords" content="{e(P["kw"])}">')
+    lines += ['<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-capable" content="yes">',
+              f'<meta name="apple-mobile-web-app-title" content="{BRAND}">', '<meta name="apple-mobile-web-app-status-bar-style" content="default">']
     lines += [f'<meta name="robots" content="{P["robots"]}">', f'<meta name="author" content="{e(AUTHOR)}">']
     if not P["robots"].startswith("noindex"):
         lines += [
@@ -339,7 +350,7 @@ for p, P in PAGES.items():
 
 # ---------- llms.txt + Markdown versions of the pages (served for "Accept: text/markdown", see .htaccess) ----------
 KEY = ["modules.html", "exam.html", "question-bank.html", "study.html", "trade-syllabus.html", "es.html", "live-practice.html",
-       "programs.html", "web-design.html", "excel-lab.html", "typing-lab.html", "reviews.html"]
+       "programs.html", "web-design.html", "excel-lab.html", "typing-lab.html", "reviews.html", "app.html"]
 INFO = ["about.html", "privacy.html", "terms.html"]
 
 

@@ -2,3 +2,5 @@ COPA_MCQ_Website.zip
 api/config.local.php
 api/.schema-v*
 *.sqlite
+tools/android/keystore/
+tools/android/build/

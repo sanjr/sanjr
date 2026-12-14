@@ -837,3 +837,67 @@ body.nav-open .site-header.collapsed ~ .sidebar-backdrop { display: block; posit
 }
 @media print { .jn { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .jn-fab .pulse { animation: none; } }
+
+/* ---------- App download badges (footer, home, app.html) ---------- */
+.app-badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.app-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 168px; padding: 8px 16px 8px 12px; border-radius: 12px; background: #000; color: #fff !important;
+  text-decoration: none !important; border: 1px solid #3a3a3a; transition: transform .15s, box-shadow .15s; line-height: 1.1; }
+.app-badge:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .22); }
+.app-badge svg { width: 28px; height: 28px; flex: none; }
+.app-badge span { display: grid; text-align: left; }
+.app-badge small { font-size: 11px; opacity: .85; font-weight: 500; }
+.app-badge b { font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+.app-badges.f-app { margin: 10px 0 4px; justify-content: center; }
+.app-badges.f-app .app-badge { min-width: 0; padding: 6px 12px 6px 9px; }
+.app-badges.f-app .app-badge svg { width: 22px; height: 22px; }
+.app-badges.f-app .app-badge b { font-size: 14px; }
+.app-badges.f-app .app-badge small { font-size: 10px; }
+html.in-app .app-badges, html.in-app .lp-app, html.in-app .nav a[href$="app.html"], html.in-app .app-only-web { display: none !important; }
+
+/* ---------- app.html ---------- */
+.ap-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 28px; align-items: center; padding: 34px; border-radius: 24px; margin: 18px 0 24px;
+  background: radial-gradient(circle at 85% 20%, rgba(124, 92, 255, .35), transparent 45%), linear-gradient(135deg, #0b1f4d, #1a2f7a); color: #fff; }
+.ap-hero h1 { font-size: clamp(28px, 4vw, 42px); margin: 10px 0; color: #fff; }
+.ap-hero p { color: #d6ddf5; margin: 0 0 18px; font-size: 16px; }
+.ap-hero .ap-ic { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); background: #fff; }
+.ap-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ap-meta span { background: rgba(255, 255, 255, .12); border-radius: 99px; padding: 5px 12px; font-size: 13px; }
+.ap-hero .app-badge { border-color: rgba(255, 255, 255, .35); padding: 10px 20px 10px 14px; }
+.ap-hero .app-badge.rec { outline: 3px solid #3ddc84; outline-offset: 2px; }
+.ap-hero .app-badge.ios.rec { outline-color: #fff; }
+.ap-rec { display: block; margin-top: 10px; font-size: 13px; color: #b9c4ea; }
+.ap-phone { justify-self: center; width: 210px; aspect-ratio: 9 / 18.5; border-radius: 34px; background: #0a0f24; padding: 10px; box-shadow: 0 30px 60px rgba(0, 0, 0, .4), inset 0 0 0 2px #2a3566; }
+.ap-screen { width: 100%; height: 100%; border-radius: 26px; background: linear-gradient(180deg, #f5f7ff, #fff); overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.ap-sb { background: #0b1f4d; color: #fff; font-size: 11px; padding: 18px 12px 10px; display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.ap-sb img { width: 18px; height: 18px; border-radius: 5px; background: #fff; }
+.ap-sc { padding: 10px; display: grid; gap: 7px; align-content: start; }
+.ap-sc i { display: block; height: 34px; border-radius: 9px; background: #e8edff; }
+.ap-sc i:nth-child(2) { background: #fff1e8; } .ap-sc i:nth-child(3) { background: #e8f8ef; } .ap-sc i:nth-child(4) { background: #f3f0ff; height: 60px; }
+.ap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+.ap-card { padding: 22px; border-radius: 18px; scroll-margin-top: 90px; }
+.ap-card h2 { display: flex; align-items: center; gap: 10px; font-size: 21px; margin: 0 0 4px; }
+.ap-card h2 .lg { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: #e9fbf1; flex: none; }
+.ap-card.ios h2 .lg { background: #111; color: #fff; }
+.ap-card h2 .lg svg { width: 26px; height: 26px; }
+.ap-card > p { color: var(--ink-2); margin: 0 0 14px; }
+.ap-card.hl { box-shadow: 0 0 0 3px #7c5cff, 0 12px 30px rgba(124, 92, 255, .18); }
+.ap-steps { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; counter-reset: s; }
+.ap-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; counter-increment: s; }
+.ap-steps li::before { content: counter(s); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #e9fbf1; color: #128a46; }
+.ap-card.ios .ap-steps li::before { background: #111; color: #fff; }
+.ap-steps b { display: block; }
+.ap-steps span { color: var(--ink-3); font-size: 14px; }
+.ap-steps .ki { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: #eef2ff; color: #1554e0; font-size: 12px; vertical-align: -6px; margin: 0 2px; }
+.ap-note { background: #fff8e6; border: 1px solid #ffe2a3; color: #7a5200; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; margin-top: 12px; }
+.ap-btn { display: inline-flex; align-items: center; gap: 8px; }
+.ap-feat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+.ap-feat div { padding: 16px; border-radius: 16px; }
+.ap-feat i { font-size: 22px; color: #7c5cff; }
+.ap-feat b { display: block; margin: 8px 0 4px; }
+.ap-feat span { color: var(--ink-3); font-size: 13.5px; }
+@media (max-width: 860px) {
+  .ap-hero { grid-template-columns: minmax(0, 1fr); padding: 24px 18px; }
+  .ap-phone { display: none; }
+  .ap-grid { grid-template-columns: minmax(0, 1fr); }
+  .ap-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

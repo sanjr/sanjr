@@ -22,6 +22,7 @@ Free ITI COPA MCQ online test: 355 COPA trade questions with answers, CBT mock t
 - [MS Excel Formulas with Examples](https://copamcq.com/excel-lab.html): Learn 49 MS Excel formulas on a live sheet: SUM, IF, VLOOKUP, SUMIFS, DATEDIF, NETWORKDAYS and more – meaning in English, Hindi & Marathi with exercises.
 - [Typing Lab](https://copamcq.com/typing-lab.html): Free typing practice for ITI COPA: key trainer with finger guide, 1-5 minute typing test (Net WPM, accuracy), typing race and balloon game in English and Marathi (Inscript). Easy, Medium, Hard levels.
 - [COPA MCQ Reviews & Ratings](https://copamcq.com/reviews.html): Read honest reviews and star ratings of COPA MCQ by ITI COPA trainees, and share your own experience with Google sign-in.
+- [COPA MCQ App](https://copamcq.com/app.html): Download the free COPA MCQ app: Android APK (about 130 KB) and iPhone / iPad install from Safari. COPA MCQs, CBT mock tests and notes in English, Hindi and Marathi.
 
 ## COPA modules
 

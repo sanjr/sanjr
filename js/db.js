@@ -233,6 +233,7 @@
     bye(vid) { try { if (navigator.sendBeacon) navigator.sendBeacon(apiBase() + "index.php?a=bye&vid=" + encodeURIComponent(vid)); } catch (e) { /* ignore */ } },
     adminOnline: () => call("online"),
     adminVisitors: (days) => call("visitors&days=" + (+days || 7)),
+    adminDownloads: (days) => call("downloads&days=" + (+days || 30)),
     adminStudentPin: (uid, pin) => call("student_pin", { uid, pin })
   };
 
