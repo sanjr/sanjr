@@ -48,10 +48,25 @@ COMMON_KW = ("COPA MCQ, ITI COPA, COPA trade, COPA MCQ online test, COPA questio
              "Computer Operator and Programming Assistant, ITI COPA question paper, COPA online test in Hindi, COPA MCQ Marathi, "
              "कोपा ट्रेड, आईटीआई कोपा प्रश्न, कोपा एमसीक्यू, कोपा प्रश्नपेढी")
 
-ORG = {"@type": "EducationalOrganization", "@id": SITE + "/#org", "name": BRAND, "url": SITE + "/",
+# Public contact details & official profiles (agent-readiness). Fill these with REAL values only –
+# e.g. CONTACT_EMAIL = "contact@copamcq.com", SAME_AS = ["https://www.youtube.com/@yourchannel"].
+CONTACT_EMAIL = ""
+CONTACT_PHONE = ""          # e.g. "+91-9XXXXXXXXX"
+SAME_AS = []
+
+ORG = {"@type": ["Organization", "EducationalOrganization"], "@id": SITE + "/#org", "name": BRAND, "url": SITE + "/",
        "logo": {"@type": "ImageObject", "url": LOGO, "width": 512, "height": 512},
        "description": "Free online learning platform for ITI COPA (Computer Operator and Programming Assistant) trainees – MCQ practice, CBT mock tests and study material.",
-       "founder": {"@type": "Person", "name": "Sanjay Rathod", "jobTitle": "Craft Instructor – COPA"}}
+       "founder": {"@type": "Person", "name": "Sanjay Rathod", "jobTitle": "Craft Instructor – COPA"},
+       "areaServed": {"@type": "Country", "name": "India"}, "knowsLanguage": ["en", "hi", "mr"],
+       "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "url": SITE + "/about.html#contact",
+                        "availableLanguage": ["English", "Hindi", "Marathi"]}}
+if CONTACT_EMAIL:
+    ORG["email"] = ORG["contactPoint"]["email"] = CONTACT_EMAIL
+if CONTACT_PHONE:
+    ORG["telephone"] = ORG["contactPoint"]["telephone"] = CONTACT_PHONE
+if SAME_AS:
+    ORG["sameAs"] = SAME_AS
 WEBSITE = {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "alternateName": ["COPAMCQ", "COPA MCQ Online Test", "copamcq.com"],
            "url": SITE + "/", "inLanguage": ["en", "hi", "mr"], "publisher": {"@id": SITE + "/#org"}}
 
@@ -298,6 +313,11 @@ for path, P in PAGES.items():
         n = int(m.group(1)); en = MODULES[n - 1][1]
         s = re.sub(r"\s*<!-- SEO-QA:start.*?<!-- SEO-QA:end -->", "", s, flags=re.S)
         s = s.replace('<div class="container" id="module"></div>', '<div class="container" id="module"></div>\n    ' + module_qa(n, en), 1)
+    # static <h1> for crawlers/agents on pages whose heading is drawn by JS (js/app.js removes it once the real h1 appears)
+    s = re.sub(r"\s*<!-- H1:start.*?<!-- H1:end -->", "", s, flags=re.S)
+    if not re.search(r"<h1[\s>]", s):
+        h = html.escape(P["title"].split(" | ")[0])
+        s = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + f'\n  <!-- H1:start (generated) --><h1 class="sr-only" data-static-h1>{h}</h1><!-- H1:end -->', s, count=1)
     f.write_text(s, encoding="utf-8")
 
 # ---------- sitemap.xml & robots.txt ----------
@@ -309,7 +329,90 @@ for u, P in urls:
 sm.append("</urlset>")
 (ROOT / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text(
-    "User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /tools/\n\nSitemap: " + SITE + "/sitemap.xml\n", encoding="utf-8")
+    "# Content signals (https://contentsignals.org): search & AI answers allowed, AI training not allowed\n"
+    "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\nDisallow: /admin.html\nDisallow: /tools/\n\n"
+    "# Site summary for AI agents: " + SITE + "/llms.txt\nSitemap: " + SITE + "/sitemap.xml\n", encoding="utf-8")
 print("pages:", len(PAGES), "| sitemap urls:", len(urls))
 for p, P in PAGES.items():
     print(f"{len(P['title']):3d} {len(P['desc']):3d}  {p:30s} {P['title']}")
+
+
+# ---------- llms.txt + Markdown versions of the pages (served for "Accept: text/markdown", see .htaccess) ----------
+KEY = ["modules.html", "exam.html", "question-bank.html", "study.html", "trade-syllabus.html", "es.html", "live-practice.html",
+       "programs.html", "web-design.html", "excel-lab.html", "typing-lab.html", "reviews.html"]
+INFO = ["about.html", "privacy.html", "terms.html"]
+
+
+def md_link(p):
+    P = PAGES[p]
+    return f"- [{P['title'].split(' | ')[0].split(' – ')[0]}]({SITE}/{url_of(p)}): {P['desc']}"
+
+
+contact_md = f"- Contact page: {SITE}/about.html#contact" + (f"\n- Email: <mailto:{CONTACT_EMAIL}>" if CONTACT_EMAIL else "") + \
+             (f"\n- Phone: {CONTACT_PHONE}" if CONTACT_PHONE else "")
+mods_md = "\n".join(f"{m[0]}. [{m[1]}]({SITE}/modules/module-{m[0]:02d}.html) – {COUNT[m[0]]} MCQs" for m in MODULES)
+llms = f"""# {BRAND}
+
+> {BRAND} ({SITE}) is a free online learning platform for ITI COPA (Computer Operator and Programming Assistant) trainees in India: {TOTAL} MCQs in 15 modules with answers and explanations, CBT mock tests, study material, Employability Skills, typing practice and an in-browser coding lab. Content is in English, Hindi and Marathi.
+
+Created by Sanjay Rathod (Craft Instructor – COPA). All learning content is free; no login is needed to practise.
+
+## Main sections
+
+{chr(10).join(md_link(p) for p in KEY if p in PAGES)}
+
+## COPA modules
+
+{mods_md}
+
+## About, contact and legal
+
+{chr(10).join(md_link(p) for p in INFO if p in PAGES)}
+{contact_md}
+
+## For AI agents
+
+- Markdown version of the home page: {SITE}/index.md (also served at {SITE}/ for `Accept: text/markdown`)
+- MCP server (search COPA MCQs, list modules): {SITE}/api/mcp.php – server card at {SITE}/.well-known/mcp/server-card.json
+- Sitemap: {SITE}/sitemap.xml
+- Content signals: search=yes, ai-input=yes, ai-train=no
+"""
+(ROOT / "llms.txt").write_text(llms, encoding="utf-8")
+
+home_md = f"""# {BRAND} – Free ITI COPA MCQ Online Test, CBT Mock Test & Study Material
+
+{PAGES['index.html']['desc']}
+
+- {TOTAL} MCQs in 15 COPA modules, in English, Hindi and Marathi, each with the answer and a one-line explanation
+- CBT mock test in the real exam format, with result and answer review
+- Study material: trade syllabus, theory notes, PDF notes, video tutorials, previous papers, quick reference
+- Practical labs: live HTML/CSS/JS/Python editor, 200 practical programs, 70 web design practicals, Excel formula lab, typing lab
+- Employability Skills (ES): notes, videos, MCQ practice and CBT test
+
+## Start here
+
+{chr(10).join(md_link(p) for p in KEY if p in PAGES)}
+
+## COPA modules
+
+{mods_md}
+
+## About and contact
+
+{chr(10).join(md_link(p) for p in INFO if p in PAGES)}
+{contact_md}
+
+## Frequently asked questions
+
+""" + "\n\n".join(f"### {f['name']}\n\n{f['acceptedAnswer']['text']}" for f in FAQ_LD.get("mainEntity", [])) + "\n"
+(ROOT / "index.md").write_text(home_md, encoding="utf-8")
+
+mdir = ROOT / "md"
+mdir.mkdir(exist_ok=True)
+for p, P in PAGES.items():
+    if P["robots"].startswith("noindex") or p == "index.html" or "/" in p:
+        continue
+    (mdir / (p[:-5] + ".md")).write_text(
+        f"# {P['title']}\n\n{P['desc']}\n\n- Page: {SITE}/{url_of(p)}\n- Home: {SITE}/ (Markdown: {SITE}/index.md)\n- Site summary: {SITE}/llms.txt\n",
+        encoding="utf-8")
+print("llms.txt, index.md and md/*.md written")

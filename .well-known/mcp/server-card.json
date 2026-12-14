@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "copamcq",
+    "title": "COPA MCQ",
+    "version": "1.0.0"
+  },
+  "name": "copamcq",
+  "title": "COPA MCQ",
+  "description": "Read-only access to the free ITI COPA question bank of copamcq.com: search 355 MCQs (with answers and explanations) in 15 modules, get a random quiz, list modules and website pages. English, Hindi and Marathi.",
+  "websiteUrl": "https://copamcq.com/",
+  "documentationUrl": "https://copamcq.com/llms.txt",
+  "icons": [{ "src": "https://copamcq.com/assets/img/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }],
+  "endpoint": "https://copamcq.com/api/mcp.php",
+  "transport": { "type": "streamable-http", "url": "https://copamcq.com/api/mcp.php" },
+  "remotes": [{ "type": "streamable-http", "url": "https://copamcq.com/api/mcp.php" }],
+  "authentication": { "required": false, "schemes": [] },
+  "capabilities": {
+    "tools": { "listChanged": false },
+    "resources": {},
+    "prompts": {}
+  },
+  "tools": [
+    { "name": "search_copa_questions", "description": "Search the ITI COPA question bank by keyword (optional module 1-15, language en/hi/mr)." },
+    { "name": "list_copa_modules", "description": "List the 15 COPA modules with MCQ counts and practice page URLs." },
+    { "name": "get_copa_quiz", "description": "Random COPA practice MCQs with answers, optionally from one module." },
+    { "name": "list_copa_pages", "description": "Main pages of copamcq.com with URLs." }
+  ]
+}

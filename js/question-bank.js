@@ -7,6 +7,9 @@
     C.MODULES.map(function (m) { return '<option value="' + m.id + '">M' + m.id + ' – ' + esc(C.modName(m)) + '</option>'; }).join("");
   var hm = parseInt((location.hash || "").replace("#m", ""), 10);
   if (hm >= 1 && hm <= 15) fMod.value = hm;
+  var qp = new URLSearchParams(location.search);           // ?q=word&m=5 (used by the home-page search form / AI agents)
+  if (qp.get("q")) fS.value = qp.get("q");
+  if (+qp.get("m") >= 1 && +qp.get("m") <= 15) fMod.value = +qp.get("m");
   function draw() {
     var m = +fMod.value, s = fS.value.trim().toLowerCase(), show = fA.checked;
     var items = C.QUESTIONS.filter(function (q) {

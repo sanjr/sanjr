@@ -810,3 +810,22 @@
     });
   });
 })();
+
+/* WebMCP: give in-browser AI agents the COPA tools on every page (index.html loads it itself) */
+(function () {
+  if (!navigator.modelContext || document.querySelector('script[src$="js/webmcp.js"]')) return;
+  var s = document.createElement("script");
+  s.src = (document.body.getAttribute("data-root") || "") + "js/webmcp.js";
+  document.head.appendChild(s);
+})();
+
+/* Pages whose h1 is drawn by JS carry a hidden static h1 for crawlers – remove it once the real one exists (exactly one h1 per page) */
+(function () {
+  var st = document.querySelector("h1[data-static-h1]");
+  if (!st) return;
+  function chk() {
+    if (document.querySelectorAll("h1:not([data-static-h1])").length) { st.remove(); if (mo) mo.disconnect(); return true; }
+  }
+  var mo = null;
+  if (!chk() && window.MutationObserver) { mo = new MutationObserver(chk); mo.observe(document.body, { childList: true, subtree: true }); }
+})();

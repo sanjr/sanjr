@@ -1,6 +1,9 @@
+# Content signals (https://contentsignals.org): search & AI answers allowed, AI training not allowed
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin.html
 Disallow: /tools/
 
+# Site summary for AI agents: https://copamcq.com/llms.txt
 Sitemap: https://copamcq.com/sitemap.xml

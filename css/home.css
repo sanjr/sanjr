@@ -356,3 +356,10 @@
 .lp-fw { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 33px; pointer-events: none; z-index: 0; }
 .lp-frame.fw > :not(.lp-fw):not(.lp-deco):not(.lp-avas) { position: relative; z-index: 1; }
 @media (max-width: 720px) { .lp-fw { border-radius: 23px; } }
+
+/* static (pre-JS) home content for crawlers & agents – replaced by js/home.js */
+.lp-static { padding: 48px 16px; max-width: 900px; }
+.lp-static h1 { font-size: clamp(26px, 4vw, 40px); margin: 0 0 12px; }
+.lp-static form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+.lp-static input { padding: 8px 10px; border: 1px solid #ccd; border-radius: 8px; min-width: 0; }
+.lp-static ul { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; list-style: none; }

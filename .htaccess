@@ -1,0 +1,33 @@
+# COPA MCQ – root .htaccess (agent-readiness: Markdown versions, Link header, llms.txt, MCP server card)
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_mime.c>
+  AddType "text/markdown; charset=utf-8" .md
+  AddType "text/plain; charset=utf-8" .txt
+  AddType "application/json; charset=utf-8" .json
+</IfModule>
+
+# Serve the Markdown version when the client asks for it with "Accept: text/markdown"
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ index.md [L]
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteCond %{DOCUMENT_ROOT}/md/$1.md -f
+  RewriteRule ^([a-z0-9-]+)\.html$ md/$1.md [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # RFC 8288 Link header on the home page → llms.txt and the Markdown alternate
+  SetEnvIf Request_URI "^/(index\.(html|md))?$" COPA_HOME
+  Header always set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"mcp-server-card\"; type=\"application/json\"" env=COPA_HOME
+  Header always set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"mcp-server-card\"; type=\"application/json\"" env=REDIRECT_COPA_HOME
+  # HTML pages can come back as Markdown, so caches must key on Accept
+  <FilesMatch "\.(html|md)$">
+    Header append Vary Accept
+  </FilesMatch>
+  <FilesMatch "^(llms\.txt|server-card\.json)$">
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+</IfModule>
