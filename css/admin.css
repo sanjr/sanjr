@@ -176,3 +176,31 @@ textarea.input { min-height: 70px; resize: vertical; font-family: var(--font); }
 .rv-adm-reply { background: #f3f0ff; border-left: 3px solid #7c5cff; padding: 6px 10px; border-radius: 0 8px 8px 0; font-size: 13.5px; color: #4c2fd6; }
 .badge.hid { background: #fdecec; color: #c62828; }
 .nf-hint { margin: -4px 0 4px; font-size: 12.5px; color: #4c2fd6; background: #f3f0ff; border-radius: 10px; padding: 8px 12px; }
+
+/* Visitors & Members */
+.vz-live { display: grid; gap: 8px; margin-bottom: 12px; }
+.vz-live-k { display: flex; flex-wrap: wrap; gap: 8px; }
+.vz-live-k span { background: #eef4ff; color: #1554e0; border-radius: 99px; padding: 4px 12px; font-size: 13px; }
+.vz-live-k span:nth-child(2) { background: #f3f0ff; color: #7b3fe4; }
+.vz-live-k span:nth-child(3) { background: #e9f8ef; color: #128a46; }
+.vz-live-k span:nth-child(4) { background: #fff4e5; color: #b86200; }
+.vz-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vz-chips small { color: var(--ink-3); font-weight: 600; margin-right: 2px; }
+.vz-chip { border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; background: #fff; }
+.vz-chip i { color: var(--ink-3); }
+.vz-chip b { margin-left: 4px; color: #0fa3b1; }
+.vz-mk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 6px 0 16px; }
+.vz-mki { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 2px; background: linear-gradient(180deg, #fff, #f8faff); }
+.vz-mki i { font-size: 16px; }
+.vz-mki b { font-size: 24px; line-height: 1.1; }
+.vz-mki span { font-size: 12px; color: var(--ink-3); }
+.vz-mg { margin-bottom: 14px; }
+.vz-mg > .adm-card { box-shadow: none; border: 1px solid var(--line); }
+.vz-mtools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 10px; }
+.vz-mtools input { flex: 1 1 240px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.vz-hours .d { flex: 1 0 18px; }
+.vz-hours .d i { background: linear-gradient(180deg, #0fa3b1, #7b3fe4); }
+.vz-ph .tr { display: inline-block; vertical-align: middle; width: 120px; height: 8px; border-radius: 6px; background: #eef1f8; overflow: hidden; }
+.vz-ph .tr i { display: block; height: 100%; background: linear-gradient(90deg, #1554e0, #0fa3b1); }
+@media (max-width: 1000px) { .vz-mk { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .vz-mk { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vz-ph .tr { width: 60px; } }

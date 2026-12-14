@@ -700,6 +700,31 @@ switch ($action) {
         $today = q("SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM copa_visits WHERE ts >= ?", [strtotime('today') * 1000])->fetch();
         $group = fn(string $cols, int $lim = 50) => q("SELECT $cols, COUNT(DISTINCT vid) AS visitors, COUNT(*) AS views FROM copa_visits $W GROUP BY $cols ORDER BY visitors DESC, views DESC LIMIT $lim", $A)->fetchAll();
         $daysFrom = now_ms() - max($days, 14) * 86400000;
+        // page hits per hour of the day (site time zone)
+        $hours = array_fill(0, 24, 0);
+        foreach (q('SELECT ts FROM copa_visits WHERE ts >= ? ORDER BY ts DESC LIMIT 100000', $A)->fetchAll(PDO::FETCH_COLUMN) as $t) $hours[(int) date('G', intdiv((int) $t, 1000))]++;
+        // members = registered students (roll number / Google sign-in)
+        $act = fn(int $f) => (int) q("SELECT COUNT(DISTINCT uid) AS c FROM copa_visits WHERE uid <> '' AND ts >= ?", [$f])->fetch()['c'];
+        $newM = 0;
+        try { $newM = (int) q('SELECT COUNT(*) AS c FROM copa_auth WHERE created >= ?', [$from])->fetch()['c'] + (int) q('SELECT COUNT(*) AS c FROM copa_google g WHERE g.created >= ? AND NOT EXISTS (SELECT 1 FROM copa_auth a WHERE a.uid = g.uid)', [$from])->fetch()['c']; } catch (Throwable $e) { }
+        $members = ['total' => (int) q('SELECT COUNT(*) AS c FROM copa_students')->fetch()['c'],
+            'online' => (int) q("SELECT COUNT(DISTINCT uid) AS c FROM copa_online WHERE uid <> '' AND ts > ?", [now_ms() - 70000])->fetch()['c'],
+            'today' => $act(strtotime('today') * 1000), 'week' => $act(now_ms() - 7 * 86400000), 'month' => $act(now_ms() - 30 * 86400000),
+            'range' => $act($from), 'new' => $newM];
+        $mlist = q("SELECT uid, MAX(name) AS name, MAX(ts) AS last, MIN(ts) AS first, COUNT(*) AS views, COUNT(DISTINCT page) AS pages, COUNT(DISTINCT day) AS days FROM copa_visits $W AND uid <> '' GROUP BY uid ORDER BY last DESC LIMIT 300", $A)->fetchAll();
+        if ($mlist) {
+            $idx = []; foreach ($mlist as $i => $m) $idx[$m['uid']] = $i;
+            $in = implode(',', array_fill(0, count($idx), '?'));
+            foreach (q("SELECT uid, name, roll, batch FROM copa_students WHERE uid IN ($in)", array_keys($idx))->fetchAll() as $r) {
+                $i = $idx[$r['uid']]; if ($r['name'] !== '') $mlist[$i]['name'] = $r['name']; $mlist[$i]['roll'] = $r['roll']; $mlist[$i]['batch'] = $r['batch'];
+            }
+            $seen = [];   // where & what device each member used last
+            foreach (q("SELECT uid, page, city, region, country, cc, device, os, browser FROM copa_visits $W AND uid <> '' ORDER BY ts DESC LIMIT 20000", $A)->fetchAll() as $r) {
+                if (isset($seen[$r['uid']]) || !isset($idx[$r['uid']])) continue;
+                $seen[$r['uid']] = 1; $i = $idx[$r['uid']]; unset($r['uid']);
+                $mlist[$i] = array_merge($mlist[$i], $r);
+            }
+        }
         out([
             'days' => $days,
             'online' => (int) q('SELECT COUNT(*) AS c FROM copa_online WHERE ts > ?', [now_ms() - 70000])->fetch()['c'],
@@ -707,13 +732,17 @@ switch ($action) {
             'cities' => $group('city, region, country, cc'),
             'states' => $group('region, country, cc'),
             'countries' => $group('country, cc'),
-            'pages' => $group('page', 30),
+            'pages' => q("SELECT page, MAX(title) AS title, COUNT(DISTINCT vid) AS visitors, COUNT(*) AS views FROM copa_visits $W GROUP BY page ORDER BY views DESC LIMIT 60", $A)->fetchAll(),
             'devices' => $group('device', 10),
             'os' => $group('os', 10),
             'browsers' => $group('browser', 10),
             'refs' => q("SELECT ref, COUNT(DISTINCT vid) AS visitors, COUNT(*) AS views FROM copa_visits $W AND ref <> '' GROUP BY ref ORDER BY visitors DESC LIMIT 20", $A)->fetchAll(),
             'daily' => q('SELECT day, COUNT(DISTINCT vid) AS visitors, COUNT(*) AS views FROM copa_visits WHERE ts >= ? GROUP BY day ORDER BY day', [$daysFrom])->fetchAll(),
             'recent' => q('SELECT ts, page, title, name, country, cc, region, city, device, os, browser, ref FROM copa_visits ORDER BY ts DESC LIMIT 60')->fetchAll(),
+            'hours' => $hours,
+            'members' => $members,
+            'memberPlaces' => q("SELECT city, region, country, cc, COUNT(DISTINCT uid) AS visitors, COUNT(*) AS views FROM copa_visits $W AND uid <> '' GROUP BY city, region, country, cc ORDER BY visitors DESC, views DESC LIMIT 40", $A)->fetchAll(),
+            'memberList' => $mlist,
         ]);
     }
     case 'student_pin': {   // admin resets a student's PIN (student forgot it)

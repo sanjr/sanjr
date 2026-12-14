@@ -83,7 +83,7 @@
   /* ================= SHELL ================= */
   const TABS = [
     ["overview", "fa-gauge-high", "Live Dashboard"],
-    ["visitors", "fa-earth-asia", "Visitors"],
+    ["visitors", "fa-earth-asia", "Visitors & Members"],
     ["results", "fa-square-poll-vertical", "Exam Results"],
     ["students", "fa-user-graduate", "Students"],
     ["reviews", "fa-star", "Reviews"],
@@ -171,11 +171,20 @@
   function onlineTable(max) {
     const list = state.online.slice(0, max || 500);
     if (!list.length) return '<p class="empty" style="padding:16px"><i class="fa-solid fa-moon"></i> Nobody is on the website right now.</p>';
-    return '<div class="table-wrap"><table class="tbl"><thead><tr><th>Location</th><th>Now on page</th><th>Student</th><th>Device</th><th>On site for</th></tr></thead><tbody>' +
+    return liveSummary() + '<div class="table-wrap"><table class="tbl"><thead><tr><th>Location</th><th>Now on page</th><th>Student</th><th>Device</th><th>On site for</th></tr></thead><tbody>' +
       list.map((u) => "<tr><td>" + place(u) + "</td><td><b>" + pageName(u.page) + '</b><span class="sub">' + esc(u.title || "") + "</span></td><td>" +
         (u.name ? "<b>" + esc(u.name) + '</b><span class="sub">Roll ' + esc(u.roll || "") + "</span>" : '<span class="sub">Guest</span>') + "</td><td>" + devIc(u.device) + " " + esc(u.device || "") +
         '<span class="sub">' + esc([u.os, u.browser].filter(Boolean).join(" • ")) + "</span></td><td>" + ago(u.since) + "</td></tr>").join("") +
       (state.online.length > list.length ? '<tr><td colspan="5" class="sub">+ ' + (state.online.length - list.length) + " more…</td></tr>" : "") + "</tbody></table></div>";
+  }
+  /* live summary: members vs guests, which pages and which places right now */
+  function liveSummary() {
+    const L = state.online, cnt = (f) => { const m = {}; L.forEach((u) => { const k = f(u); if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8); };
+    const mem = L.filter((u) => u.uid).length, mob = L.filter((u) => u.device === "Mobile").length;
+    const chips = (rows, ic) => rows.map((r) => '<span class="vz-chip"><i class="fa-solid ' + ic + '"></i> ' + r[0] + " <b>" + r[1] + "</b></span>").join("");
+    return '<div class="vz-live"><div class="vz-live-k"><span><b>' + mem + '</b> members</span><span><b>' + (L.length - mem) + '</b> guests</span><span><b>' + mob + '</b> on mobile</span><span><b>' + (L.length - mob) + "</b> other devices</span></div>" +
+      '<div class="vz-chips"><small>Pages now:</small>' + chips(cnt((u) => pageName(u.page)), "fa-file-lines") + "</div>" +
+      '<div class="vz-chips"><small>Places now:</small>' + chips(cnt((u) => esc(u.city || u.region || u.country || "")), "fa-location-dot") + "</div></div>";
   }
   let onlineTimer = null;
   function pollOnline() {
@@ -186,6 +195,39 @@
       const b = document.getElementById("onBox"); if (b) b.innerHTML = onlineTable(tab === "overview" ? 8 : 500);
       const k = document.getElementById("vzOn"); if (k) k.innerHTML = '<span class="pulse"></span>' + state.online.length;
     }).catch(() => {});
+  }
+  /* members = registered students (roll number / Google) */
+  function membersBlock(d, rl, top) {
+    const M = d.members || {}, L = d.memberList || [];
+    const sub = (t, x) => '<b>' + t + '</b><span class="sub">' + x + "</span>";
+    return '<section class="card adm-card vz-mem" style="margin-bottom:18px"><h3><i class="fa-solid fa-user-graduate" style="color:#18a957"></i> Members (registered students)</h3>' +
+      '<div class="vz-mk">' + [["fa-users", M.total, "Total members", "#1554e0"], ["fa-signal", M.online, "Members online now", "#0fa3b1"], ["fa-sun", M.today, "Active today", "#f08c00"],
+        ["fa-calendar-week", M.week, "Active last 7 days", "#7b3fe4"], ["fa-calendar", M.month, "Active last 30 days", "#18a957"], ["fa-user-plus", M["new"], "New members (" + rl + ")", "#e5383b"]]
+        .map((k) => '<div class="vz-mki"><i class="fa-solid ' + k[0] + '" style="color:' + k[3] + '"></i><b>' + (+k[1] || 0) + "</b><span>" + k[2] + "</span></div>").join("") + "</div>" +
+      '<div class="adm-grid2 vz-mg">' + top(d.memberPlaces || [], '<i class="fa-solid fa-location-dot" style="color:#18a957"></i> Members are from', (r) => place(r)).replace(/ views</g, " page hits<") +
+      '<section class="card adm-card"><h3><i class="fa-solid fa-ranking-star" style="color:#f08c00"></i> Most active members (' + rl + ")</h3>" + (L.length ? '<div class="vz-list">' +
+        L.slice().sort((a, b) => b.views - a.views).slice(0, 10).map((m, i, A) => '<div class="vz-row"><span class="nm">' + (i + 1) + ". " + esc(m.name || "Student") + (m.roll ? ' <span class="sub" style="display:inline">• ' + esc(m.roll) + "</span>" : "") + '</span><span class="tr"><i style="width:' + (m.views / Math.max(1, A[0].views)) * 100 + '%;background:linear-gradient(90deg,#f08c00,#e5383b)"></i></span><b>' + m.views + '</b><span class="sub">hits • ' + m.days + " day" + (m.days > 1 ? "s" : "") + "</span></div>").join("") + "</div>" : '<p class="sub">No member visits yet.</p>') + "</section></div>" +
+      '<div class="vz-mtools"><input type="search" id="vzMs" placeholder="Search member name, roll, city…" aria-label="Search members"><span class="sub">' + L.length + " members active in " + rl + "</span></div>" +
+      '<div class="table-wrap"><table class="tbl" id="vzMt"><thead><tr><th>Member</th><th>Last seen</th><th>From</th><th>Page hits</th><th>Last page</th><th>Device</th></tr></thead><tbody>' +
+      (L.length ? L.map((m) => '<tr data-s="' + esc([m.name, m.roll, m.batch, m.city, m.region, m.country].join(" ").toLowerCase()) + '"><td>' + sub(esc(m.name || "Student"), "Roll " + esc(m.roll || "–") + (m.batch ? " • " + esc(m.batch) : "")) + "</td><td>" +
+        sub(ago(+m.last) + " ago", fmtDT(+m.last)) + "</td><td>" + place(m) + "</td><td>" + sub(m.views, m.pages + " pages • " + m.days + " day" + (m.days > 1 ? "s" : "")) + "</td><td>" + pageName(m.page) + "</td><td>" + devIc(m.device) + " " + esc(m.device || "") +
+        '<span class="sub">' + esc([m.os, m.browser].filter(Boolean).join(" • ")) + "</span></td></tr>").join("") : '<tr class="empty-row"><td colspan="6">No member has visited in this period.</td></tr>') +
+      "</tbody></table></div></section>";
+  }
+  function hoursBlock(h, rl) {
+    const mx = Math.max(1, ...h), tot = h.reduce((a, b) => a + b, 0), peak = h.indexOf(Math.max(...h));
+    const hl = (i) => (i % 12 || 12) + (i < 12 ? " AM" : " PM");
+    return '<section class="card adm-card" style="margin-bottom:18px"><h3><i class="fa-solid fa-clock" style="color:#7b3fe4"></i> Page hits by hour (' + rl + ")" +
+      (tot ? '<span class="sub" style="margin-left:8px">busiest: ' + hl(peak) + " – " + hl((peak + 1) % 24) + "</span>" : "") + "</h3>" +
+      '<div class="vz-days vz-hours">' + h.map((n, i) => '<div class="d" title="' + hl(i) + ": " + n + ' page hits"><b>' + (n || "") + '</b><i style="height:' + Math.max(3, (n / mx) * 100) + '%"></i><span>' + (i % 3 === 0 ? hl(i).replace(" ", "") : "") + "</span></div>").join("") + "</div></section>";
+  }
+  function pageHits(rows, rl) {
+    const tot = rows.reduce((a, r) => a + +r.views, 0) || 1, mx = Math.max(1, ...rows.map((r) => +r.views));
+    return '<section class="card adm-card" style="margin-bottom:18px"><h3><i class="fa-solid fa-file-lines" style="color:var(--blue-600)"></i> Page hits (' + rl + ')<span class="sub" style="margin-left:8px">' + tot + " total</span></h3>" +
+      '<div class="table-wrap"><table class="tbl vz-ph"><thead><tr><th>#</th><th>Page</th><th>Hits</th><th>Visitors</th><th>Share</th></tr></thead><tbody>' +
+      (rows.length ? rows.map((r, i) => "<tr><td>" + (i + 1) + "</td><td><b>" + pageName(r.page) + '</b><span class="sub">' + esc(r.title || "") + "</span></td><td><b>" + r.views + "</b></td><td>" + r.visitors +
+        '</td><td><span class="tr"><i style="width:' + (r.views / mx) * 100 + '%"></i></span> <span class="sub" style="display:inline">' + Math.round((r.views / tot) * 100) + "%</span></td></tr>").join("") : '<tr class="empty-row"><td colspan="5">No page hits yet.</td></tr>') +
+      "</tbody></table></div></section>";
   }
   let vzDays = 7;
   function visitors(v) {
@@ -212,10 +254,10 @@
         '<section class="card adm-card" style="margin-bottom:18px"><h3><i class="fa-solid fa-users" style="color:#0fa3b1"></i> Users on the website now <span class="vz-count" id="onCnt">' + d.online + '</span></h3><div id="onBox">' + onlineTable(500) + "</div></section>" +
         '<section class="card adm-card" style="margin-bottom:18px"><h3><i class="fa-solid fa-chart-column" style="color:var(--blue-600)"></i> Visitors per day <span class="sub" style="margin-left:8px">today: ' + S.todayVisitors + " visitors • " + S.todayViews + ' views</span></h3>' +
         '<div class="vz-days">' + d.daily.map((x) => '<div class="d" title="' + esc(x.day) + ": " + x.visitors + " visitors, " + x.views + ' views"><b>' + x.visitors + '</b><i style="height:' + Math.max(4, (x.visitors / dmax) * 100) + '%"></i><span>' + esc(x.day.slice(8)) + "/" + esc(x.day.slice(5, 7)) + "</span></div>").join("") + "</div></section>" +
+        membersBlock(d, rl, top) + hoursBlock(d.hours || [], rl) + pageHits(d.pages, rl) +
         '<div class="adm-grid2">' + top(d.cities, '<i class="fa-solid fa-city" style="color:var(--orange)"></i> Top cities', (r) => place(r)) +
         top(d.states, '<i class="fa-solid fa-map-location-dot" style="color:var(--purple)"></i> States', (r) => (r.region || r.country ? flag(r.cc) + esc([r.region, r.country].filter(Boolean).join(", ")) : '<span class="sub">Unknown</span>')) +
         top(d.countries, '<i class="fa-solid fa-earth-asia" style="color:#0fa3b1"></i> Countries', (r) => (r.country ? flag(r.cc) + esc(r.country) : '<span class="sub">Unknown</span>')) +
-        top(d.pages, '<i class="fa-solid fa-file-lines" style="color:var(--blue-600)"></i> Pages', (r) => pageName(r.page)) +
         top(d.devices, '<i class="fa-solid fa-mobile-screen" style="color:var(--green)"></i> Devices', (r) => devIc(r.device) + " " + esc(r.device)) +
         top(d.refs, '<i class="fa-solid fa-link" style="color:var(--orange)"></i> Came from (other websites)', (r) => esc(r.ref)) +
         top(d.os, '<i class="fa-brands fa-android" style="color:#3ddc84"></i> Operating system', (r) => esc(r.os)) +
@@ -223,6 +265,8 @@
         '<section class="card adm-card" style="margin-top:18px"><h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--orange)"></i> Latest visits</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Location</th><th>Page</th><th>Student</th><th>Device</th><th>From</th></tr></thead><tbody>' +
         (d.recent.length ? d.recent.map((r) => "<tr><td>" + fmtDT(+r.ts) + "</td><td>" + place(r) + "</td><td>" + pageName(r.page) + "</td><td>" + (r.name ? esc(r.name) : '<span class="sub">Guest</span>') + "</td><td>" + devIc(r.device) + " " + esc(r.device) + '<span class="sub">' + esc(r.os + " • " + r.browser) + "</span></td><td>" + (r.ref ? esc(r.ref) : '<span class="sub">direct</span>') + "</td></tr>").join("")
           : '<tr class="empty-row"><td colspan="6">No visits yet.</td></tr>') + "</tbody></table></div></section>";
+      const ms = document.getElementById("vzMs");
+      if (ms) ms.addEventListener("input", () => { const q = ms.value.trim().toLowerCase(); document.querySelectorAll("#vzMt tbody tr[data-s]").forEach((tr) => { tr.hidden = !!q && tr.dataset.s.indexOf(q) < 0; }); });
       pollOnline();
     }).catch((er) => { document.getElementById("vzBody").innerHTML = '<div class="card adm-card"><p>Could not load visitors: ' + esc(er.message) + "</p></div>"; });
   }
