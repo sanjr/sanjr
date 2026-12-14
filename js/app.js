@@ -609,22 +609,30 @@
   const YT_SVG = '<svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#FF0000" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z"/><path fill="#fff" d="M11.2 14.3 18.5 10l-7.3-4.3z"/></svg>';
   const socLogo = (k) => k === "youtube" ? '<span class="sl yt">' + YT_SVG + "</span>" : '<span class="sl ' + SC[k] + '"><i class="fa-brands fa-' + k + '"></i></span>';
   const JT = {
-    en: { t: "Get the latest COPA updates!", s: "Free MCQs, notes, videos & exam alerts", youtube: "Subscribe", whatsapp: "Join Now", telegram: "Join Now", close: "Close", open: "Join us on social media" },
-    hi: { t: "COPA के नए अपडेट पाएँ!", s: "मुफ़्त MCQ, नोट्स, वीडियो और परीक्षा सूचनाएँ", youtube: "सब्सक्राइब", whatsapp: "जॉइन करें", telegram: "जॉइन करें", close: "बंद करें", open: "सोशल मीडिया पर जुड़ें" },
-    mr: { t: "COPA चे नवीन अपडेट्स मिळवा!", s: "मोफत MCQ, नोट्स, व्हिडिओ आणि परीक्षा सूचना", youtube: "सबस्क्राईब", whatsapp: "जॉईन करा", telegram: "जॉईन करा", close: "बंद करा", open: "सोशल मीडियावर जोडा" }
+    en: { t: "Get the latest COPA updates!", s: "Free MCQs, notes, videos & exam alerts", youtube: "Subscribe", whatsapp: "Join Now", telegram: "Join Now", close: "Close", open: "Join us on social media", app: "Download App", appA: "Free APK • Android", appI: "Install on iPhone", appD: "Android & iPhone" },
+    hi: { t: "COPA के नए अपडेट पाएँ!", s: "मुफ़्त MCQ, नोट्स, वीडियो और परीक्षा सूचनाएँ", youtube: "सब्सक्राइब", whatsapp: "जॉइन करें", telegram: "जॉइन करें", close: "बंद करें", open: "सोशल मीडिया पर जुड़ें", app: "ऐप डाउनलोड करें", appA: "फ्री APK • Android", appI: "iPhone पर इंस्टॉल करें", appD: "Android और iPhone" },
+    mr: { t: "COPA चे नवीन अपडेट्स मिळवा!", s: "मोफत MCQ, नोट्स, व्हिडिओ आणि परीक्षा सूचना", youtube: "सबस्क्राईब", whatsapp: "जॉईन करा", telegram: "जॉईन करा", close: "बंद करा", open: "सोशल मीडियावर जोडा", app: "ॲप डाउनलोड करा", appA: "फ्री APK • Android", appI: "iPhone वर इंस्टॉल करा", appD: "Android आणि iPhone" }
   };
   function initJoin() {
     const c = socialCfg(), path = location.pathname;
-    const keys = ["youtube", "whatsapp", "telegram"].filter((k) => c[k]);
+    const keys = (IN_APP ? [] : ["app"]).concat(["youtube", "whatsapp", "telegram"].filter((k) => c[k]));
     if (!keys.length || c.popup === false || /admin\.html/.test(path) || document.getElementById("joinW")) return;
     const J = JT[lang] || JT.en, name = { youtube: "YouTube", whatsapp: "WhatsApp", telegram: "Telegram" };
     const quiet = /live-practice\.html|typing-lab\.html|exam\.html/.test(path);           // never pop up over work areas
     const w = document.createElement("div");
     w.id = "joinW"; w.className = "jn"; w.setAttribute("role", "complementary"); w.setAttribute("aria-label", J.open);
-    const logos = keys.map((k, i) => '<span class="jl' + (i ? "" : " on") + '">' + socLogo(k) + "</span>").join("");
+    // app download first: Android → APK, iPhone → install steps, computer → app page
+    const ua = navigator.userAgent, isAnd = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const appLogo = '<span class="sl ap' + (isIOS ? " ios" : isAnd ? " and" : "") + '">' + (isIOS ? STORE_LOGO.apple : isAnd ? STORE_LOGO.android : '<i class="fa-solid fa-mobile-screen-button"></i>') + "</span>";
+    const appHref = ROOT + (isAnd ? "api/index.php?a=dl&app=android" : isIOS ? "api/index.php?a=dl&app=ios" : "app.html");
+    const logoOf = (k) => (k === "app" ? appLogo : socLogo(k));
+    const btn = (k) => k === "app"
+      ? '<a class="jn-b app" href="' + appHref + '" rel="nofollow">' + appLogo + "<span><b>" + esc(J.app) + "</b><small>" + esc(isAnd ? J.appA : isIOS ? J.appI : J.appD) + '</small></span><i class="fa-solid fa-download ex"></i></a>'
+      : '<a class="jn-b ' + SC[k] + '" href="' + esc(c[k]) + '" target="_blank" rel="noopener">' + socLogo(k) + "<span><b>" + name[k] + "</b><small>" + esc(J[k]) + '</small></span><i class="fa-solid fa-arrow-up-right-from-square ex"></i></a>';
+    const logos = keys.map((k, i) => '<span class="jl' + (i ? "" : " on") + '">' + logoOf(k) + "</span>").join("");
     w.innerHTML = '<div class="jn-card" role="dialog" aria-label="' + esc(J.t) + '"><button type="button" class="jn-x" aria-label="' + esc(J.close) + '"><i class="fa-solid fa-xmark"></i></button>' +
       '<div class="jn-top"><span class="jn-logo">' + logos + '</span><span class="jn-tx"><b>' + esc(J.t) + "</b><small>" + esc(J.s) + "</small></span></div>" +
-      '<div class="jn-btns">' + keys.map((k) => '<a class="jn-b ' + SC[k] + '" href="' + esc(c[k]) + '" target="_blank" rel="noopener">' + socLogo(k) + "<span><b>" + name[k] + "</b><small>" + esc(J[k]) + '</small></span><i class="fa-solid fa-arrow-up-right-from-square ex"></i></a>').join("") + "</div></div>" +
+      '<div class="jn-btns">' + keys.map(btn).join("") + "</div></div>" +
       '<button type="button" class="jn-fab" aria-label="' + esc(J.open) + '">' + logos + '<span class="pulse"></span></button>';
     document.body.appendChild(w);
     let ss = ""; try { ss = sessionStorage.getItem("copa_join") || ""; } catch (e) { /* */ }

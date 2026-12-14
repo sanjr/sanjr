@@ -901,3 +901,19 @@ html.in-app .app-badges, html.in-app .lp-app, html.in-app .nav a[href$="app.html
   .ap-grid { grid-template-columns: minmax(0, 1fr); }
   .ap-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Join widget: app download (always first) */
+.jn .sl.ap { background: linear-gradient(135deg, #7c5cff, #1554e0); color: #fff; font-size: 20px; }
+.jn .sl.ap.and { background: #e9fbf1; }
+.jn .sl.ap.ios { background: #000; color: #fff; }
+.jn .sl.ap svg { width: 24px; height: 24px; }
+.jn-logo .sl.ap svg, .jn-fab .sl.ap svg { width: 28px; height: 28px; }
+.jn-b.app { border-color: #d6ccff; background: linear-gradient(90deg, #f5f2ff, #eef4ff); }
+.jn-b.app small { color: #5b3fd9; }
+.jn-b.app:hover { background: linear-gradient(90deg, #7c5cff, #1554e0); border-color: #7c5cff; color: #fff; }
+.jn-b.app .ex { opacity: .6; }
+@media (max-width: 600px) {
+  .jn-btns { flex-wrap: wrap; }
+  .jn-b.app { flex: 1 1 100%; flex-direction: row; text-align: left; padding: 8px 12px 8px 8px; gap: 10px; }
+  .jn-b.app .ex { display: inline; }
+}
