@@ -443,7 +443,14 @@
     if (e.key === "Escape" && $("labGrid").classList.contains("fs")) toggleFs();
   });
 
-  if (params.get("prog") && /^[hcjp]\d{1,3}$/.test(params.get("prog"))) {
+  if (/^\d{1,2}$/.test(params.get("wd") || "")) {
+    new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "js/webdesign-data.js?v=1"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }).then(() => {
+      const g = (window.COPA_WEBDESIGN || []).find((x) => x.n === +params.get("wd")); if (!g) return;
+      const css = g.f.find((f) => f[0] === "style.css");
+      S.tpl = null; S.id = null; S.title = "Program " + g.n + " – " + g.t; titleIn.value = S.title;
+      setBuffers({ html: g.f[0][1], css: css ? css[1] : "", js: "" }); setMode("web"); drawLib();
+    }).catch(() => {});
+  } else if (params.get("prog") && /^[hcjp]\d{1,3}$/.test(params.get("prog"))) {
     new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "js/programs-data.js?v=3"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }).then(() => {
       const g = (window.COPA_PROGRAMS || []).find((x) => x.id === params.get("prog")); if (!g) return;
       S.tpl = null; S.id = null; S.title = g.t; titleIn.value = g.t;
