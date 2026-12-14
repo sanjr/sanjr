@@ -1,4 +1,4 @@
-# ITI COPA Study Material – Notes, PDF, Videos, Practicals | COPA MCQ
+# ITI COPA Study Material – Notes, PDF, Videos | COPA MCQ
 
 ITI COPA study material in one place: theory notes, practicals & assignments, PDF notes, video lessons, question bank, shortcuts and previous papers.
 

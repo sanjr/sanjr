@@ -1,4 +1,4 @@
-# MS Excel Formulas with Examples – Live Excel Formula Lab | COPA MCQ
+# MS Excel Formulas with Examples – Excel Lab | COPA MCQ
 
 Learn 49 MS Excel formulas on a live sheet: SUM, IF, VLOOKUP, SUMIFS, DATEDIF, NETWORKDAYS and more – meaning in English, Hindi & Marathi with exercises.
 

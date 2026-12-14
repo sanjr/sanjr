@@ -1,4 +1,4 @@
-# ITI COPA Syllabus 2025 (CTS 3.0, NSQF 3.5) – Trade Practical & Theory | COPA MCQ
+# ITI COPA Syllabus 2025 PDF – CTS 3.0 Trade Practical & Theory
 
 Latest ITI COPA trade syllabus (DGT, revised Aug 2025): duration, 14 learning outcomes, professional skills (trade practical) and professional knowledge (trade theory). Free PDF download.
 

@@ -1,4 +1,4 @@
-# COPA Previous Year Question Papers – ITI COPA Old Papers | COPA MCQ
+# COPA Previous Year Question Papers – ITI COPA | COPA MCQ
 
 ITI COPA previous year and old question papers to download and practise for the CBT exam.
 

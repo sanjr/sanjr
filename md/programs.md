@@ -1,4 +1,4 @@
-# 200 HTML, CSS, JavaScript & Python Programs with Output | COPA MCQ
+# 200 HTML, CSS, JS & Python Programs with Output | COPA MCQ
 
 50 HTML, 50 CSS, 50 JavaScript and 50 Python practical programs with code and output, basic to advanced – open and run any program in the Live Practice Lab.
 

@@ -14,7 +14,15 @@ import html, json, re, subprocess, datetime, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = "https://copamcq.com"
 BRAND = "COPA MCQ"
-OG_IMG = SITE + "/assets/img/og-cover.jpg"
+OG_IMG = SITE + "/assets/img/og/home.jpg"
+# one social-preview image per page (tools/og: make-config.py → build.js); falls back to the home image
+_ogp = pathlib.Path(__file__).resolve().parents[1] / "og" / "pages.json"
+OG_BY_PATH = {}
+if _ogp.exists():
+    for _c in json.loads(_ogp.read_text(encoding="utf-8")):
+        if (pathlib.Path(__file__).resolve().parents[2] / "assets/img/og" / (_c["slug"] + ".jpg")).exists():
+            OG_BY_PATH[_c["path"]] = SITE + "/assets/img/og/" + _c["slug"] + ".jpg"
+og_of = lambda path: OG_BY_PATH.get(path, OG_IMG)
 LOGO = SITE + "/assets/img/icon-512.png"
 TODAY = datetime.date.today().isoformat()
 AUTHOR = "Sanjay Rathod (CI - COPA)"
@@ -79,7 +87,7 @@ def crumbs(*items):
 def webpage(url, name, desc, typ="WebPage"):
     return {"@type": typ, "@id": SITE + "/" + url + "#page", "url": SITE + "/" + url, "name": name, "description": desc,
             "isPartOf": {"@id": SITE + "/#website"}, "inLanguage": "en", "dateModified": TODAY,
-            "primaryImageOfPage": {"@type": "ImageObject", "url": OG_IMG}}
+            "primaryImageOfPage": {"@type": "ImageObject", "url": og_of(url or "index.html"), "width": 1200, "height": 630}}
 
 
 # ---------- FAQ (same text is shown on the home page, js/home.js) ----------
@@ -104,7 +112,34 @@ FAQ_LD = {"@type": "FAQPage", "@id": SITE + "/#faq", "mainEntity": [
 PAGES = {}
 
 
+# Hindi / Marathi search words people really type (added in front of each page's keywords)
+KW_LOCAL = {
+    "index.html": "COPA MCQ online test, कोपा ऑनलाइन टेस्ट, कोपा ऑनलाईन टेस्ट, आईटीआई कोपा मॉक टेस्ट",
+    "modules.html": "COPA module wise questions, कोपा मॉड्यूल प्रश्न, कोपा मॉड्यूलनिहाय प्रश्न",
+    "exam.html": "COPA CBT exam 2026, कोपा मॉक टेस्ट, कोपा सीबीटी परीक्षा, कोपा सराव परीक्षा",
+    "question-bank.html": "COPA questions and answers, कोपा प्रश्न उत्तर, कोपा प्रश्नोत्तरे, कोपा महत्वपूर्ण प्रश्न",
+    "study.html": "COPA study material free, कोपा नोट्स, कोपा अभ्यास साहित्य, कोपा स्टडी मटेरियल",
+    "trade-syllabus.html": "COPA syllabus 2026, कोपा सिलेबस, कोपा अभ्यासक्रम, आईटीआई कोपा पाठ्यक्रम",
+    "es.html": "employability skills questions, एम्प्लॉयबिलिटी स्किल्स प्रश्न, रोजगार कौशल्य, रोजगार योग्यता कौशल, ES MCQ",
+    "typing-lab.html": "online typing test, टायपिंग टेस्ट, मराठी टायपिंग, हिंदी टाइपिंग टेस्ट, typing speed",
+    "live-practice.html": "online code editor, HTML practice online, Python practice online, कोपा प्रॅक्टिकल ऑनलाइन",
+    "programs.html": "HTML programs, CSS programs, JavaScript programs, Python programs with output, प्रोग्राम्स",
+    "web-design.html": "HTML practical programs, HTML programs for practice, वेब डिझाईन प्रॅक्टिकल",
+    "excel-lab.html": "Excel formulas list, Excel formulas in Hindi, Excel formulas in Marathi, एक्सेल फॉर्मुले, एक्सेल सूत्रे",
+    "theory-notes.html": "COPA theory notes, कोपा थ्योरी नोट्स, कोपा थिअरी नोट्स",
+    "practicals.html": "COPA practical list, कोपा प्रैक्टिकल लिस्ट, कोपा प्रॅक्टिकल यादी",
+    "pdf-materials.html": "COPA PDF notes download, कोपा नोट्स पीडीएफ, कोपा PDF",
+    "video-tutorials.html": "COPA video in Hindi, कोपा वीडियो, कोपा व्हिडिओ लेक्चर",
+    "quick-reference.html": "computer shortcut keys list, कंप्यूटर शॉर्टकट कीज, संगणक शॉर्टकट की",
+    "previous-papers.html": "COPA old question paper, कोपा पुराने प्रश्न पत्र, कोपा जुने प्रश्नपत्रिका",
+    "reviews.html": "COPA MCQ review, कोपा एमसीक्यू रिव्ह्यू",
+    "about.html": "COPA MCQ Sanjay Rathod, कोपा एमसीक्यू माहिती",
+}
+
+
 def page(path, title, desc, kw, ld, robots="index, follow, max-image-preview:large, max-snippet:-1", og_type="website", prio="0.8", freq="weekly"):
+    if path in KW_LOCAL and kw:
+        kw = KW_LOCAL[path] + ", " + kw
     PAGES[path] = dict(title=title, desc=desc, kw=kw, ld=ld, robots=robots, og_type=og_type, prio=prio, freq=freq)
 
 
@@ -169,7 +204,7 @@ page("question-bank.html", t, d, "COPA question bank, COPA question bank with an
        "teaches": [m[1] for m in MODULES]}],
      prio="0.9")
 
-t = "ITI COPA Study Material – Notes, PDF, Videos, Practicals | COPA MCQ"
+t = "ITI COPA Study Material – Notes, PDF, Videos | COPA MCQ"
 d = "ITI COPA study material in one place: theory notes, practicals & assignments, PDF notes, video lessons, question bank, shortcuts and previous papers."
 page("study.html", t, d, "ITI COPA study material, COPA notes, COPA notes PDF, COPA practical, COPA video lectures, COPA previous papers, COPA shortcut keys, " + COMMON_KW,
      [webpage("study.html", t, d, "CollectionPage"), crumbs(("Home", ""), ("Study Material", "study.html")),
@@ -177,7 +212,7 @@ page("study.html", t, d, "ITI COPA study material, COPA notes, COPA notes PDF, C
           ("Trade Syllabus", "trade-syllabus.html"), ("Excel Formula Lab", "excel-lab.html"), ("Web Design – 70 HTML Practicals", "web-design.html"), ("Practical Programs", "programs.html"), ("Theory Notes", "theory-notes.html"), ("Practical & Assignments", "practicals.html"), ("PDF Materials", "pdf-materials.html"), ("Video Tutorials", "video-tutorials.html"),
           ("Question Bank", "question-bank.html"), ("Quick Reference", "quick-reference.html"), ("Previous Papers", "previous-papers.html")])]}],
      prio="0.9")
-t = "ITI COPA Syllabus 2025 (CTS 3.0, NSQF 3.5) – Trade Practical & Theory | COPA MCQ"
+t = "ITI COPA Syllabus 2025 PDF – CTS 3.0 Trade Practical & Theory"
 d = "Latest ITI COPA trade syllabus (DGT, revised Aug 2025): duration, 14 learning outcomes, professional skills (trade practical) and professional knowledge (trade theory). Free PDF download."
 page("trade-syllabus.html", t, d, "COPA syllabus, ITI COPA syllabus 2025, COPA syllabus PDF, COPA trade syllabus NSQF 3.5, COPA CTS 3.0 syllabus, COPA trade practical, COPA trade theory, COPA learning outcomes, " + COMMON_KW,
      [webpage("trade-syllabus.html", t, d), crumbs(("Home", ""), ("Study Material", "study.html"), ("Trade Syllabus", "trade-syllabus.html")),
@@ -186,24 +221,24 @@ page("trade-syllabus.html", t, d, "COPA syllabus, ITI COPA syllabus 2025, COPA s
        "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Onsite", "courseWorkload": "PT1200H"}}],
      prio="0.9")
 for u, nm, t, d, kw in [
-    ("web-design.html", "Web Design – 70 HTML Practicals", "70 HTML Practical Programs with Full Source Code & Output – COPA Web Design", "COPA trade HTML basic to advanced: 70 practicals with title, aim, complete source code, live output and result – forms, tables, CSS layouts, JavaScript quiz and online exam project.", "HTML practical programs, HTML programs with output, COPA HTML practicals, HTML practical list for ITI, HTML programs for students, web design practicals"),
-    ("programs.html", "Practical Programs", "200 HTML, CSS, JavaScript & Python Programs with Output | COPA MCQ", "50 HTML, 50 CSS, 50 JavaScript and 50 Python practical programs with code and output, basic to advanced – open and run any program in the Live Practice Lab.", "HTML programs with output, CSS programs, JavaScript programs for practice, Python programs with output, COPA practical programs, ITI COPA practical list"),
-    ("excel-lab.html", "Excel Formula Lab", "MS Excel Formulas with Examples – Live Excel Formula Lab | COPA MCQ", "Learn 49 MS Excel formulas on a live sheet: SUM, IF, VLOOKUP, SUMIFS, DATEDIF, NETWORKDAYS and more – meaning in English, Hindi & Marathi with exercises.", "Excel formulas with examples, MS Excel formula list, VLOOKUP example, IF formula in Excel, DATEDIF age formula, Excel formulas in Hindi, Excel formulas in Marathi, COPA Excel practical"),
+    ("web-design.html", "Web Design – 70 HTML Practicals", "70 HTML Practicals with Source Code & Output – COPA Web Design", "COPA trade HTML basic to advanced: 70 practicals with title, aim, complete source code, live output and result – forms, tables, CSS layouts, JavaScript quiz and online exam project.", "HTML practical programs, HTML programs with output, COPA HTML practicals, HTML practical list for ITI, HTML programs for students, web design practicals"),
+    ("programs.html", "Practical Programs", "200 HTML, CSS, JS & Python Programs with Output | COPA MCQ", "50 HTML, 50 CSS, 50 JavaScript and 50 Python practical programs with code and output, basic to advanced – open and run any program in the Live Practice Lab.", "HTML programs with output, CSS programs, JavaScript programs for practice, Python programs with output, COPA practical programs, ITI COPA practical list"),
+    ("excel-lab.html", "Excel Formula Lab", "MS Excel Formulas with Examples – Excel Lab | COPA MCQ", "Learn 49 MS Excel formulas on a live sheet: SUM, IF, VLOOKUP, SUMIFS, DATEDIF, NETWORKDAYS and more – meaning in English, Hindi & Marathi with exercises.", "Excel formulas with examples, MS Excel formula list, VLOOKUP example, IF formula in Excel, DATEDIF age formula, Excel formulas in Hindi, Excel formulas in Marathi, COPA Excel practical"),
     ("theory-notes.html", "Theory Notes", "COPA Theory Notes – Chapter-wise ITI COPA Notes | COPA MCQ", "Chapter-wise ITI COPA theory notes for every module: computer basics, Windows, Linux, MS Office, DBMS, networking, HTML, JavaScript, Python.", "COPA theory notes, ITI COPA notes, COPA chapter wise notes, COPA notes in Hindi, COPA notes Marathi"),
     ("practicals.html", "Practical & Assignments", "COPA Practical List & Assignments – HTML, JS, Python | COPA MCQ", f"ITI COPA practicals and assignments: ready-made HTML, CSS, JavaScript and Python programs you can run and edit online in the Live Practice Lab.", "COPA practical list, ITI COPA practical, COPA practical programs, HTML practical, Python practical, COPA assignments"),
     ("pdf-materials.html", "PDF Materials", "COPA Notes PDF Download – ITI COPA Study Material | COPA MCQ", "Download ITI COPA notes and study material as PDF, module-wise – free for all COPA trainees.", "COPA notes PDF, ITI COPA PDF, COPA book PDF, COPA study material PDF download"),
     ("video-tutorials.html", "Video Tutorials", "COPA Video Tutorials – ITI COPA Video Lessons | COPA MCQ", "Watch ITI COPA video lessons module-wise – MS Office, internet, HTML, JavaScript, Python and more.", "COPA video lectures, ITI COPA video, COPA YouTube classes, COPA tutorial"),
-    ("quick-reference.html", "Quick Reference", "Computer Shortcut Keys, DOS & Linux Commands – COPA Quick Reference", "Windows, MS Word, Excel and PowerPoint shortcut keys, DOS and Linux commands, Excel functions, Python and HTML basics, ports and full forms for ITI COPA.", "computer shortcut keys, MS Word shortcut keys, Excel shortcut keys, DOS commands, Linux commands, Excel functions, computer full forms"),
-    ("previous-papers.html", "Previous Papers", "COPA Previous Year Question Papers – ITI COPA Old Papers | COPA MCQ", "ITI COPA previous year and old question papers to download and practise for the CBT exam.", "COPA previous year question paper, ITI COPA old papers, COPA question paper PDF, COPA CBT paper"),
+    ("quick-reference.html", "Quick Reference", "Computer Shortcut Keys, DOS & Linux Commands | COPA MCQ", "Windows, MS Word, Excel and PowerPoint shortcut keys, DOS and Linux commands, Excel functions, Python and HTML basics, ports and full forms for ITI COPA.", "computer shortcut keys, MS Word shortcut keys, Excel shortcut keys, DOS commands, Linux commands, Excel functions, computer full forms"),
+    ("previous-papers.html", "Previous Papers", "COPA Previous Year Question Papers – ITI COPA | COPA MCQ", "ITI COPA previous year and old question papers to download and practise for the CBT exam.", "COPA previous year question paper, ITI COPA old papers, COPA question paper PDF, COPA CBT paper"),
 ]:
     page(u, t, d, kw + ", " + COMMON_KW, [webpage(u, t, d), crumbs(("Home", ""), ("Study Material", "study.html"), (nm, u))], prio="0.8")
 
-t = "Employability Skills (ES) – Notes, MCQ, Videos & CBT Test | COPA MCQ"
+t = "ITI Employability Skills MCQ, Notes & CBT Test | COPA MCQ"
 d = "ITI Employability Skills (ES) for all trades: topic-wise notes, YouTube video lessons, MCQ practice in English, Hindi & Marathi and a free CBT mock test."
 page("es.html", t, d, "employability skills MCQ, ITI employability skills, ES CBT test, employability skills notes, employability skills in Hindi, employability skills Marathi, ITI ES online test, " + COMMON_KW,
      [webpage("es.html", t, d), crumbs(("Home", ""), ("Employability Skills", "es.html"))], prio="0.9")
 
-t = "Typing Lab – English & Marathi Typing Test, Lessons & Games | COPA MCQ"
+t = "Typing Test & Practice – English & Marathi | COPA MCQ"
 d = "Free typing practice for ITI COPA: key trainer with finger guide, 1-5 minute typing test (Net WPM, accuracy), typing race and balloon game in English and Marathi (Inscript). Easy, Medium, Hard levels."
 page("typing-lab.html", t, d, "typing test, English typing test, Marathi typing test, Inscript typing, typing speed test WPM, typing practice online, typing tutor, COPA typing, typing games, " + COMMON_KW,
      [webpage("typing-lab.html", t, d), crumbs(("Home", ""), ("Typing Lab", "typing-lab.html")),
@@ -222,7 +257,7 @@ page("live-practice.html", t, d, "COPA practical, ITI COPA practical online, HTM
 
 t = "COPA MCQ App – Download for Android & iPhone (Free)"
 d = "Download the free COPA MCQ app: Android APK (about 130 KB) and iPhone / iPad install from Safari. COPA MCQs, CBT mock tests and notes in English, Hindi and Marathi."
-page("app.html", t, d, "COPA MCQ app, COPA app download, ITI COPA app, COPA MCQ APK, COPA app for Android, COPA app iPhone",
+page("app.html", t, d, "COPA MCQ app, COPA app download, ITI COPA app, COPA MCQ APK, COPA app for Android, COPA app iPhone, ITI app, कोपा ॲप, कोपा ऐप डाउनलोड, " + COMMON_KW,
      [webpage("app.html", t, d), crumbs(("Home", ""), ("App", "app.html")),
       {"@type": "MobileApplication", "@id": SITE + "/app.html#app", "name": "COPA MCQ", "operatingSystem": "Android 6.0+, iOS (Safari web app)",
        "applicationCategory": "EducationalApplication", "softwareVersion": "1.0.0", "fileSize": "130KB", "inLanguage": ["en", "hi", "mr"],
@@ -275,14 +310,14 @@ def head_block(path, P):
             f'<meta property="og:title" content="{e(P["title"])}">',
             f'<meta property="og:description" content="{e(P["desc"])}">',
             f'<meta property="og:url" content="{url}">',
-            f'<meta property="og:image" content="{OG_IMG}">',
+            f'<meta property="og:image" content="{og_of(path)}">', f'<meta property="og:image:secure_url" content="{og_of(path)}">', '<meta property="og:image:type" content="image/jpeg">',
             '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
-            f'<meta property="og:image:alt" content="{BRAND} – ITI COPA online MCQ test, CBT mock test and question bank">',
+            f'<meta property="og:image:alt" content="{e(P["title"])}">',
             '<meta property="og:locale" content="en_IN">', '<meta property="og:locale:alternate" content="hi_IN">', '<meta property="og:locale:alternate" content="mr_IN">',
             '<meta name="twitter:card" content="summary_large_image">',
             f'<meta name="twitter:title" content="{e(P["title"])}">',
             f'<meta name="twitter:description" content="{e(P["desc"])}">',
-            f'<meta name="twitter:image" content="{OG_IMG}">',
+            f'<meta name="twitter:image" content="{og_of(path)}">', f'<meta name="twitter:image:alt" content="{e(P["title"])}">',
         ]
         if P["ld"]:
             ld = json.dumps({"@context": "https://schema.org", "@graph": P["ld"]}, ensure_ascii=False, separators=(",", ":"))
@@ -332,11 +367,11 @@ for path, P in PAGES.items():
     f.write_text(s, encoding="utf-8")
 
 # ---------- sitemap.xml & robots.txt ----------
-urls = [(SITE + "/" + url_of(p), P) for p, P in PAGES.items() if not P["robots"].startswith("noindex")]
+urls = [(SITE + "/" + url_of(p), P, p) for p, P in PAGES.items() if not P["robots"].startswith("noindex")]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
-for u, P in urls:
+for u, P, p in urls:
     sm.append(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{P['freq']}</changefreq><priority>{P['prio']}</priority>"
-              + (f"<image:image><image:loc>{OG_IMG}</image:loc></image:image>" if u == SITE + "/" else "") + "</url>")
+              + f"<image:image><image:loc>{og_of(p)}</image:loc></image:image>" + "</url>")
 sm.append("</urlset>")
 (ROOT / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text(
