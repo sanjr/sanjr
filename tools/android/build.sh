@@ -18,6 +18,6 @@ if [ ! -f keystore/copamcq.jks ]; then
   keytool -genkeypair -keystore keystore/copamcq.jks -storepass "$(cat keystore/password.txt)" -keypass "$(cat keystore/password.txt)" \
     -alias copamcq -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=COPA MCQ, O=COPA MCQ, C=IN" 2>&1 | grep -v "^Picked up" || true
 fi
-KSPASS="$(cat keystore/password.txt)" "$BT/apksigner" sign --ks keystore/copamcq.jks --ks-key-alias copamcq --ks-pass env:KSPASS --key-pass env:KSPASS \
+KSPASS="$(cat keystore/password.txt)" "$BT/apksigner" sign --ks keystore/copamcq.jks --ks-key-alias copamcq --ks-pass env:KSPASS --key-pass env:KSPASS --v4-signing-enabled false \
   --out ../../downloads/COPA-MCQ.apk "$OUT/aligned.apk"
 "$BT/apksigner" verify ../../downloads/COPA-MCQ.apk && ls -l ../../downloads/COPA-MCQ.apk
