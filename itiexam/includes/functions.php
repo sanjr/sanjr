@@ -2,6 +2,7 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/student.php';
 require_once __DIR__ . '/notes.php';
+require_once __DIR__ . '/agent.php';
 
 /* ---------- Safety for every request ---------- */
 
@@ -63,7 +64,7 @@ if (PHP_SAPI !== 'cli' && !headers_sent()) {
     if (is_https()) header('Strict-Transport-Security: max-age=31536000');
 }
 
-if (session_status() === PHP_SESSION_NONE) {
+if (session_status() === PHP_SESSION_NONE && !defined('NO_SESSION')) {      // NO_SESSION: llms.txt and /mcp need no login and no cookie
     ini_set('session.use_strict_mode', '1');                      // a session id is only accepted if this site made it
     ini_set('session.use_only_cookies', '1');
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => is_https()]);

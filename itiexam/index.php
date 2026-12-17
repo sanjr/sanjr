@@ -21,7 +21,7 @@ $ld = json_decode(str_replace('https://www.itiexam.com', SITE_URL, <<<'JSON'
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        "@type": "EducationalOrganization",
         "@id": "https://www.itiexam.com/#org",
         "name": "ITIExam.com",
         "alternateName": "ITI Exam",
@@ -44,12 +44,6 @@ $ld = json_decode(str_replace('https://www.itiexam.com', SITE_URL, <<<'JSON'
           "target": "https://www.itiexam.com/search/?q={search_term_string}",
           "query-input": "required name=search_term_string"
         }
-      },
-      {
-        "@type": "EducationalOrganization",
-        "name": "ITIExam.com",
-        "url": "https://www.itiexam.com/",
-        "description": "Online ITI exam preparation platform with mock tests, previous year papers, study material, jobs and apprenticeship updates."
       },
       {
         "@type": "ItemList",
@@ -98,9 +92,15 @@ foreach ($ld['@graph'] as &$node) {
     if ($node['@type'] === 'FAQPage') {
         $node['mainEntity'] = array_map(fn($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs);
     }
-    if ($node['@type'] === 'Organization') {
+    if ($node['@type'] === 'EducationalOrganization') {
         $node['email'] = contact_email();
-        $node['contactPoint'] = ['@type' => 'ContactPoint', 'contactType' => 'customer support', 'email' => contact_email(), 'areaServed' => 'IN', 'availableLanguage' => ['English', 'Hindi', 'Marathi']];
+        $node['image'] = SITE_URL . '/assets/img/og-itiexam.jpg';
+        // Phone and address from Admin → Settings → Contact
+        if ($tel = trim(setting('contact_phone'))) $node['telephone'] = $tel;
+        $node['address'] = array_filter(['@type' => 'PostalAddress', 'streetAddress' => trim(setting('contact_street')), 'addressLocality' => trim(setting('contact_city')),
+            'addressRegion' => trim(setting('contact_state')), 'postalCode' => trim(setting('contact_pincode')), 'addressCountry' => 'IN']);
+        $node['areaServed'] = ['@type' => 'Country', 'name' => 'India'];
+        $node['contactPoint'] = array_filter(['@type' => 'ContactPoint', 'contactType' => 'customer support', 'email' => contact_email(), 'telephone' => $tel ?: '', 'areaServed' => 'IN', 'availableLanguage' => ['English', 'Hindi', 'Marathi']]);
         $same = array_values(array_filter([setting('social_youtube'), setting('social_facebook'), setting('social_telegram'), setting('social_whatsapp'), whatsapp_group()]));
         if ($same) $node['sameAs'] = $same;
     }
@@ -156,10 +156,10 @@ require __DIR__ . '/includes/header.php';
           ?><span class="rotw" data-words="<?= e(json_encode($hw, JSON_UNESCAPED_UNICODE)) ?>"><span class="grad rot"><?= e($hw[0] ?? 'Preparation') ?></span></span></h1>
           <p class="lead"><?= e($H('home_hero_text', 'Online ITI Mock Tests, Previous Year Questions, Study Material, Jobs, Apprenticeship and Expert Content for all ITI Trades.')) ?></p>
 
-          <form class="search" id="hero-search" role="search" action="/search/" method="get">
+          <form class="search" id="hero-search" role="search" action="/search/" method="get" toolname="search_itiexam" tooldescription="Search ITIExam.com for ITI trades, CBT mock tests, syllabus, ITI jobs and articles">
             <label for="q" class="sr-only">Search ITI trade, subject or topic</label>
             <svg class="ic"><use href="#i-search"/></svg>
-            <input id="q" name="q" type="search" placeholder="Search Trade, Subject or Topic (e.g. COPA, Electrician, MS Word, Employability Skills...)" autocomplete="off">
+            <input id="q" name="q" type="search" toolparamdescription="Words to search for, e.g. fitter mock test, COPA syllabus, electrician jobs" placeholder="Search Trade, Subject or Topic (e.g. COPA, Electrician, MS Word, Employability Skills...)" autocomplete="off">
             <button type="submit"><svg class="ic"><use href="#i-search"/></svg><span>Search</span></button>
           </form>
 

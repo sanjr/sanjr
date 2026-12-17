@@ -63,10 +63,10 @@ foreach ($ps as [$l, $u]): ?>        <a href="<?= e($u) ?>"><?= e($l) ?></a>
   <!-- Live search panel (full screen on phones) -->
   <div class="sov" id="sov" role="dialog" aria-modal="true" aria-label="Search ITIExam" hidden>
     <div class="sov-box">
-      <form class="sov-bar" action="/search/" method="get" role="search">
+      <form class="sov-bar" action="/search/" method="get" role="search" toolname="search_itiexam_panel" tooldescription="Search ITIExam.com for ITI trades, mock tests, syllabus and jobs">
         <button type="button" class="sov-back" aria-label="Close search"><?= icon('chev-l') ?></button>
         <?= icon('search', 'ic sov-ic') ?>
-        <input type="search" name="q" id="sov-q" placeholder="Search trade, test, syllabus, job…" autocomplete="off" enterkeyhint="search" aria-controls="sov-res" aria-autocomplete="list">
+        <input type="search" name="q" id="sov-q" toolparamdescription="Words to search for" placeholder="Search trade, test, syllabus, job…" autocomplete="off" enterkeyhint="search" aria-controls="sov-res" aria-autocomplete="list">
         <button type="button" class="sov-clear" aria-label="Clear" hidden><?= icon('close') ?></button>
       </form>
       <div class="sov-body">

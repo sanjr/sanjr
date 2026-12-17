@@ -4,3 +4,4 @@ uploads/*
 data/tests/
 data/reset.txt
 data/db-config*.php
+data/og/

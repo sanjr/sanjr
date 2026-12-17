@@ -425,4 +425,48 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) hit("p"); });
   })();
 
+
+  /* ---------- WebMCP: tools for AI agents running in the browser (navigator.modelContext) ----------
+     Each tool calls the website's MCP server (/mcp), which only reads public content. */
+  (function () {
+    var mc = navigator.modelContext;
+    if (!mc || (typeof mc.registerTool !== "function" && typeof mc.provideContext !== "function")) return;
+    var ro = { readOnlyHint: true };
+    function call(name) {
+      return function (args) {
+        return fetch("/mcp", {
+          method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method: "tools/call", params: { name: name, arguments: args || {} } })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          return j.result || { content: [{ type: "text", text: (j.error && j.error.message) || "Request failed" }], isError: true };
+        });
+      };
+    }
+    var tools = [
+      { name: "search_site", description: "Search ITIExam.com for ITI trades, CBT mock tests, syllabus PDFs, ITI jobs and articles. Returns titles with links.",
+        inputSchema: { type: "object", properties: { query: { type: "string", description: "What to look for, e.g. fitter mock test, COPA syllabus, electrician jobs" },
+          limit: { type: "integer", minimum: 1, maximum: 20 } }, required: ["query"] }, annotations: ro, execute: call("search_site") },
+      { name: "list_trades", description: "List all ITI (NCVT) trades and common subjects on ITIExam.com with duration, sector and page link.",
+        inputSchema: { type: "object", properties: {} }, annotations: ro, execute: call("list_trades") },
+      { name: "get_trade", description: "Details of one ITI trade: overview, duration, exam pattern and links to its mock tests, previous papers, theory notes and syllabus.",
+        inputSchema: { type: "object", properties: { trade: { type: "string", description: "Trade name or slug, e.g. fitter, electrician, copa" } }, required: ["trade"] },
+        annotations: ro, execute: call("get_trade") },
+      { name: "latest_jobs", description: "Current ITI job openings and apprenticeships with company, location, last date and link.",
+        inputSchema: { type: "object", properties: { trade: { type: "string", description: "Only jobs for this trade (optional)" }, limit: { type: "integer", minimum: 1, maximum: 30 } } },
+        annotations: ro, execute: call("latest_jobs") },
+      { name: "open_page", description: "Open a page of ITIExam.com in this tab, e.g. /trades/fitter/ or /jobs/.",
+        inputSchema: { type: "object", properties: { path: { type: "string", description: "Path on itiexam.com starting with /" } }, required: ["path"] },
+        execute: function (a) {
+          var p = String((a && a.path) || "/");
+          if (p.charAt(0) !== "/" || p.charAt(1) === "/") return Promise.resolve({ content: [{ type: "text", text: "path must start with a single /" }], isError: true });
+          location.href = p;
+          return Promise.resolve({ content: [{ type: "text", text: "Opening " + location.origin + p }] });
+        } }
+    ];
+    try {
+      if (typeof mc.registerTool === "function") tools.forEach(function (t) { try { mc.registerTool(t); } catch (e) {} });
+      else mc.provideContext({ tools: tools });
+    } catch (e) {}
+  })();
+
 })();

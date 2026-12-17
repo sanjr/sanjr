@@ -33,7 +33,7 @@ $ld[] = $isPost
        'dateModified' => date('c', strtotime($p['updated_at'])), 'publisher' => ['@type' => 'Organization', 'name' => SITE_NAME]];
 
 $meta = ['title' => $p['meta_title'] ?: $p['title'] . ' | ' . SITE_NAME, 'description' => $desc, 'keywords' => $p['meta_keywords'], 'path' => $path,
-    'image' => $p['image'] ? upload_url($p['image']) : null, 'jsonld' => $ld];
+    'image' => $p['image'] ? upload_url($p['image']) : null, 'og_own' => (bool)$p['image'], 'jsonld' => $ld];   // own picture when one is uploaded
 
 $more = [];
 if ($isPost) {

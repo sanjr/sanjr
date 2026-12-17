@@ -11,6 +11,11 @@ $groups = [
         'whatsapp_subtitle' => ['WhatsApp box text', 'input', 'Join our free WhatsApp group – new jobs, results and mock tests every day.'],
         'whatsapp_float'    => ['Show floating “Join Group” button on every page', 'check', ''],
         'contact_email'     => ['Contact email', 'input', 'contact@itiexam.com'],
+        'contact_phone'     => ['Contact phone (for Google & AI business info)', 'input', '+91 98765 43210'],
+        'contact_street'    => ['Address – street / area', 'input', 'Shop no., building, road'],
+        'contact_city'      => ['Address – city', 'input', 'Pune'],
+        'contact_state'     => ['Address – state', 'input', 'Maharashtra'],
+        'contact_pincode'   => ['Address – PIN code', 'input', '411001'],
     ],
     'Google search (SEO)' => [
         'home_title'          => ['Homepage title (Google)', 'input', 60],

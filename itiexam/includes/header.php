@@ -5,10 +5,20 @@
  */
 $meta = $meta ?? [];
 $title = $meta['title'] ?? SITE_NAME;
-$desc = $meta['description'] ?? setting('site_description');
+$desc = ($meta['description'] ?? '') ?: setting('site_description');
 $canonical = SITE_URL . ($meta['path'] ?? '/');
-$ogImage = $meta['image'] ?? (SITE_URL . '/assets/img/og-image.jpg');
+// Keywords: the page's own, else made from its title
+if (empty($meta['keywords'])) {
+    $kw = preg_split('/\s*(?:[|–—,]|\s-\s)\s*/u', preg_replace('/\s*\|\s*(ITI ?Exam(\.com)?)\s*$/i', '', $title));
+    $meta['keywords'] = implode(', ', array_unique(array_filter(array_map('trim', array_merge($kw, ['ITI exam', 'ITI mock test', 'NCVT ITI', 'ITI notes', 'ITI jobs'])))));
+}
+// Share picture: a 1200×630 picture made from the page title (og.php), unless the page brings its own big picture
+$ogSize = $meta['image_size'] ?? null;
+$ogImage = $meta['image'] ?? '';
+if (!$ogSize && empty($meta['og_own']) && ($card = og_card_url($meta, $title)) !== '') { $ogImage = $card; $ogSize = [1200, 630]; }
+if ($ogImage === '' || $ogImage === null) { $ogImage = SITE_URL . '/assets/img/og-itiexam.jpg?v=1'; $ogSize = [1200, 628]; }
 if ($ogImage && !is_external($ogImage)) $ogImage = SITE_URL . $ogImage;
+agent_page_start($title, $desc, $canonical);      // Link header for AI agents; Markdown copy when they ask for it
 $currentPath = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
 $stu = student();
 ?><!DOCTYPE html>
@@ -18,8 +28,7 @@ $stu = student();
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($title) ?></title>
   <meta name="description" content="<?= e($desc) ?>">
-<?php if (!empty($meta['keywords'])): ?>  <meta name="keywords" content="<?= e($meta['keywords']) ?>">
-<?php endif; ?>
+  <meta name="keywords" content="<?= e($meta['keywords']) ?>">
   <meta name="robots" content="<?= e($meta['robots'] ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1') ?>">
   <link rel="canonical" href="<?= e($canonical) ?>">
 <?php if (!empty($meta['gone'])): /* main.js drops this address from "Recently viewed" */ ?>  <meta name="x-gone" content="1">
@@ -34,10 +43,14 @@ $stu = student();
   <meta property="og:description" content="<?= e($desc) ?>">
   <meta property="og:url" content="<?= e($canonical) ?>">
   <meta property="og:image" content="<?= e($ogImage) ?>">
-<?php if (!empty($meta['image_size'])): ?>  <meta property="og:image:width" content="<?= (int)$meta['image_size'][0] ?>">
-  <meta property="og:image:height" content="<?= (int)$meta['image_size'][1] ?>">
-  <meta property="og:image:alt" content="<?= e(SITE_NAME) ?> – ITI mock tests, study material, syllabus, previous papers and jobs">
-<?php endif; ?>  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image:secure_url" content="<?= e($ogImage) ?>">
+<?php if ($ogSize): ?>  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="<?= (int)$ogSize[0] ?>">
+  <meta property="og:image:height" content="<?= (int)$ogSize[1] ?>">
+<?php endif; ?>  <meta property="og:image:alt" content="<?= e($title) ?>">
+  <meta name="twitter:image:alt" content="<?= e($title) ?>">
+  <link rel="alternate" type="text/markdown" href="<?= e($canonical . (str_contains($canonical, '?') ? '&' : '?') . 'format=md') ?>" title="Markdown">
+  <link rel="help" type="text/plain" href="<?= e(SITE_URL) ?>/llms.txt" title="llms.txt">  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<?= e($title) ?>">
   <meta name="twitter:description" content="<?= e($desc) ?>">
   <meta name="twitter:image" content="<?= e($ogImage) ?>">
@@ -55,7 +68,7 @@ $stu = student();
   <link rel="stylesheet" href="/assets/css/style.css?v=42">
 <?php foreach (($meta['css'] ?? []) as $css): /* extra stylesheet of one kind of page, e.g. Theory Notes */ ?>  <link rel="stylesheet" href="<?= e($css) ?>">
 <?php endforeach; ?>
-  <script src="/assets/js/main.js?v=18" defer></script>
+  <script src="/assets/js/main.js?v=19" defer></script>
 <?php if (($ga = setting('ga4_id')) && preg_match('/^G-[A-Z0-9]{4,15}$/', $ga) && empty($_SESSION['admin'])): ?>
   <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>"></script>
   <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '<?= e($ga) ?>');</script>
