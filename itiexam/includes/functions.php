@@ -490,8 +490,48 @@ function adsense_client(): string
     return setting('adsense_enabled') === '1' && preg_match('/^ca-pub-\d{10,20}$/', $c) ? $c : '';
 }
 
+/** Kinds of pages; in Admin → Ads each kind can have ads switched off (no AdSense code at all = no Auto ads there either). */
+const AD_PAGE_TYPES = [
+    'home'     => ['Homepage', '/'],
+    'trade'    => ['Trade pages', '/trades/ and every /trades/…/ page'],
+    'notes'    => ['Theory Notes', 'Notes index and lesson reading pages'],
+    'cbt'      => ['CBT mock tests', '/cbt/… test pages'],
+    'jobs'     => ['Jobs', '/jobs/ list and job details'],
+    'syllabus' => ['Syllabus', '/syllabus/'],
+    'pages'    => ['Articles & other pages', 'Mock Test, Previous Papers, Study Material, About, search …'],
+    'html'     => ['Uploaded .html pages', 'Pages you upload yourself, e.g. /fitter-mcq.html'],
+];
+
+/** Which kind of page is being shown (from the PHP file that answers the request). */
+function ad_page_type(): string
+{
+    static $file = null;
+    if ($file === null) {                                // first site-root PHP file of this request (skips the local test router)
+        $file = '';
+        $root = dirname(__DIR__);
+        foreach (get_included_files() as $f) if (dirname($f) === $root && basename($f) !== 'router.php') { $file = basename($f); break; }
+    }
+    return match ($file) {
+        'index.php' => 'home',
+        'trade.php', 'trades.php' => 'trade',
+        'notes.php' => 'notes',
+        'cbt.php' => 'cbt',
+        'jobs.php', 'job.php' => 'jobs',
+        'syllabus.php' => 'syllabus',
+        'html-page.php' => 'html',
+        default => 'pages',
+    };
+}
+
+/** Ads switched on for this kind of page? (All kinds are on until switched off in Admin → Ads.) */
+function ads_on_page(?string $type = null): bool
+{
+    $type ??= ad_page_type();
+    return $type === 'html' ? setting('ads_html_pages') !== '0' : setting('ads_off_' . $type) !== '1';
+}
+
 /** Ads are hidden for the logged-in admin so you never click (or inflate) your own ads. */
-function ads_active(): bool { return adsense_client() !== '' && empty($_SESSION['admin']) && !in_app(); }
+function ads_active(): bool { return adsense_client() !== '' && empty($_SESSION['admin']) && !in_app() && ads_on_page(); }
 
 /** Page opened inside the ITI Exam Android app (its web view adds "ITIExamApp/…" to the user agent).
     AdSense is not shown there: Google allows ads inside apps only through its mobile ads SDK. */
@@ -510,9 +550,13 @@ function adsense_head(): string
 /** A manual ad unit for one placement ('' when that placement has no slot ID). */
 function ad(string $placement, string $class = ''): string
 {
+    static $shown = 0;
     if (!ads_active() || !isset(AD_PLACEMENTS[$placement])) return '';
     $slot = preg_replace('/\D/', '', setting('ad_slot_' . $placement));
     if ($slot === '') return '';
+    $max = (int)setting('ads_max_units');               // 0 / empty = no limit
+    if ($max > 0 && $shown >= $max) return '';
+    $shown++;
     $inArticle = $placement === 'article' && setting('ad_article_fluid') === '1';
     $fmt = $inArticle ? ' style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid"'
                       : ' style="display:block" data-ad-format="auto" data-full-width-responsive="true"';
