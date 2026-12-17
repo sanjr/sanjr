@@ -125,8 +125,17 @@
     var rotw = heroLive.querySelector(".rotw"), words = [];
     try { words = JSON.parse((rotw && rotw.dataset.words) || "[]"); } catch (e) {}
     if (rotw && words.length > 1) {
-      var wi = 0, word = rotw.querySelector(".rot");
-      setInterval(function () {
+      var wi = 0, word = rotw.querySelector(".rot"), started = 0, sev = ["scroll", "pointerdown", "touchstart", "keydown"];
+      // Starts when the visitor first scrolls or touches the page (or after 9 s): a word changing while the page is
+      // still loading counts as a late "largest paint" in Google PageSpeed (LCP)
+      var startRot = function () {
+        if (started) return; started = 1;
+        sev.forEach(function (e) { removeEventListener(e, startRot, { passive: true }); });
+        setInterval(rotate, 2800);
+      };
+      sev.forEach(function (e) { addEventListener(e, startRot, { passive: true }); });
+      setTimeout(startRot, 9000);
+      var rotate = function () {
         if (document.hidden) return;
         rotw.classList.add("out");
         setTimeout(function () {
@@ -136,7 +145,7 @@
           void rotw.offsetWidth;                                    // restart the transition from below
           rotw.classList.remove("in");
         }, 350);
-      }, 2800);
+      };
     }
     // "10,000+" → counts 0 … 10,000+
     function countUp(el) {

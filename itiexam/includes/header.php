@@ -61,16 +61,19 @@ $stu = student();
 <?php endif; if ($v = setting('bing_verification')): ?>  <meta name="msvalidate.01" content="<?= e($v) ?>">
 <?php endif; ?>
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/assets/fonts/web/inter-latin-8143a9.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/web/poppins-latin-b542d4.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/web/poppins-latin-ddd022.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/web/poppins-latin-fd1924.woff2" as="font" type="font/woff2" crossorigin>
+  <style><?php require __DIR__ . '/fonts.css.php'; ?></style>
   <?= adsense_head() ?>
-  <link rel="stylesheet" href="/assets/css/style.css?v=42">
+  <link rel="stylesheet" href="/assets/css/style.css?v=43">
 <?php foreach (($meta['css'] ?? []) as $css): /* extra stylesheet of one kind of page, e.g. Theory Notes */ ?>  <link rel="stylesheet" href="<?= e($css) ?>">
 <?php endforeach; ?>
-  <script src="/assets/js/main.js?v=19" defer></script>
+  <script src="/assets/js/main.js?v=20" defer></script>
 <?php if (($ga = setting('ga4_id')) && preg_match('/^G-[A-Z0-9]{4,15}$/', $ga) && empty($_SESSION['admin'])): ?>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>"></script>
+  <?= lazy_script('https://www.googletagmanager.com/gtag/js?id=' . $ga) ?>
+
   <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '<?= e($ga) ?>');</script>
 <?php endif; ?>
 <?php foreach (($meta['jsonld'] ?? []) as $ld): ?>

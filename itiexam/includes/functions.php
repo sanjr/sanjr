@@ -544,8 +544,21 @@ function adsense_head(): string
     $c = adsense_client();
     if ($c === '' || in_app()) return '';
     $out = '<meta name="google-adsense-account" content="' . e($c) . '">' . "\n";
-    if (ads_active()) $out .= '  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . e($c) . '" crossorigin="anonymous"></script>' . "\n";
-    return $out;
+    if (!ads_active()) return $out;
+    $src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . $c;
+    if (setting('ads_lazy') === '0') return $out . '  <script async src="' . e($src) . '" crossorigin="anonymous"></script>' . "\n";
+    return $out . '  ' . lazy_script($src, true) . "\n";   // page first, ads a moment later (faster on phones)
+}
+
+/** Loads a third-party script once the visitor starts using the page (scroll, touch, key, mouse) or 4 s after the page
+    has loaded – whichever comes first – so the page itself shows faster (Google PageSpeed / Core Web Vitals). */
+function lazy_script(string $src, bool $cors = false): string
+{
+    return '<script>(function(){var d=0,ev=["scroll","touchstart","pointerdown","mousemove","keydown"];function go(){if(d)return;d=1;'
+        . 'ev.forEach(function(e){removeEventListener(e,go,{passive:true})});var s=document.createElement("script");s.async=true;s.src=' . json_encode($src, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ';'
+        . ($cors ? 's.crossOrigin="anonymous";' : '') . 'document.head.appendChild(s)}'
+        . 'ev.forEach(function(e){addEventListener(e,go,{passive:true})});'
+        . 'if(document.readyState==="complete")setTimeout(go,4000);else addEventListener("load",function(){setTimeout(go,4000)})})();</script>';
 }
 
 /** A manual ad unit for one placement ('' when that placement has no slot ID). */

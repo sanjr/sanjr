@@ -17,6 +17,7 @@ if (is_post()) {
         setting_set('adsense_client', $client === '' ? '' : (str_starts_with($client, 'ca-') ? $client : 'ca-' . $client));
         setting_set('adsense_enabled', isset($_POST['adsense_enabled']) ? '1' : '0');
         setting_set('ad_article_fluid', isset($_POST['ad_article_fluid']) ? '1' : '0');
+        setting_set('ads_lazy', isset($_POST['ads_lazy']) ? '1' : '0');
         setting_set('ads_html_pages', isset($_POST['ads_page_html']) ? '1' : '0');
         foreach (AD_PAGE_TYPES as $k => $_) if ($k !== 'html') setting_set('ads_off_' . $k, isset($_POST['ads_page_' . $k]) ? '0' : '1');
         setting_set('ads_max_units', (string)max(0, min(10, (int)post('ads_max_units'))));
@@ -40,6 +41,7 @@ admin_header('Ads (Google AdSense)', 'ads');
             <input name="adsense_client" value="<?= e($v('adsense_client')) ?>" placeholder="ca-pub-1234567890123456"></label>
           <label class="check"><input type="checkbox" name="adsense_enabled"<?= $on('adsense_enabled') ?>> Show ads on the website</label>
           <p class="muted">When this is on, the AdSense code is added to every page. If <b>Auto ads</b> is switched on for this site in your AdSense account, Google places ads automatically. You can also add fixed ad units below.</p>
+          <label class="check"><input type="checkbox" name="ads_lazy"<?= (is_post() ? isset($_POST['ads_lazy']) : setting('ads_lazy') !== '0') ? ' checked' : '' ?>> <b>Faster pages:</b> load ads when the visitor starts scrolling or touching the page (or 4 seconds after it opens) – better Google PageSpeed score</label>
           <p class="muted">Ads are <b>not shown to you while you are logged in</b>, so you never click your own ads by mistake (that is against AdSense rules). Check them in a private/incognito window.</p>
         </section>
         <section class="box">
