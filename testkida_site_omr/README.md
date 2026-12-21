@@ -10,6 +10,7 @@
 | `omr.html` | site च्या root मध्ये नवीन file म्हणून टाका (`attempt.html` च्या शेजारी) |
 | `assets/js/pages/omr.js` | नवीन file |
 | `assets/css/omr.css` | नवीन file |
+| `test.html` | जुनी file **बदला**. फक्त `test.js?v=` चा version क्रमांक बदलला आहे, जेणेकरून browser आणि app नवीन test.js घेतील. |
 | `assets/js/pages/test.js` | जुनी file **बदला**. यात फक्त "📝 OMR पद्धतीने सोडवा" हा दुसरा button जोडला आहे. |
 
 `omr_demo.html` हा फक्त पाहण्यासाठीचा demo आहे (गट-क 2024 चे 24 प्रश्न). तो site वर टाकायची गरज नाही.
