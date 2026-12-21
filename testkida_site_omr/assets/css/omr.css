@@ -41,7 +41,7 @@ body.in-omr .site-header { display: none; }
 }
 
 /* question booklet */
-.omr-booklet { position: relative; background: var(--o-surface); border: 1px solid var(--o-line); border-radius: 16px; padding: 18px 20px; }
+.omr-booklet { position: relative; overflow: hidden; background: var(--o-surface); border: 1px solid var(--o-line); border-radius: 16px; padding: 18px 20px; }
 .omr-bhead { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--o-ink); padding-bottom: 12px; }
 .omr-series { border: 3px solid var(--o-ink); border-radius: 8px; width: 64px; text-align: center; font-size: 12px; line-height: 1.1; padding: 4px 0; }
 .omr-series b { display: block; font-size: 34px; font-family: Poppins, sans-serif; }
@@ -125,3 +125,6 @@ body.in-omr .site-header { display: none; }
 .omr-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 html[data-theme="dark"] .omr-sheet, html[data-theme="dark"] .omr-block, html[data-theme="dark"] .omr-wbox, html[data-theme="dark"] .omr-b { background: #fff; }
+
+/* Exam screen: hide the floating Help button so it never covers bubbles or buttons */
+body:has(.omr-app) .tk-fab { display: none !important; }
