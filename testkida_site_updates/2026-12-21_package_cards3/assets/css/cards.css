@@ -1,0 +1,127 @@
+/* =====================================================================
+   TestKida – card design refresh (2026-12)
+   Loaded after style.css on every page. Only restyles cards; to undo,
+   remove the <link ... cards.css> line (or empty this file).
+   ===================================================================== */
+:root {
+  --ck-r: 20px;
+  --ck-line: color-mix(in srgb, var(--brand-600, #2557e8) 11%, var(--line, #e3e8f4));
+  --ck-sh: 0 1px 2px rgba(16, 38, 102, .05), 0 12px 32px -14px rgba(16, 38, 102, .22);
+  --ck-sh-hover: 0 2px 6px rgba(16, 38, 102, .06), 0 26px 48px -20px rgba(37, 87, 232, .45);
+  --ck-ease: cubic-bezier(.2, .8, .2, 1);
+}
+:root[data-theme="dark"] {
+  --ck-sh: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px -16px rgba(0, 0, 0, .6);
+  --ck-sh-hover: 0 2px 6px rgba(0, 0, 0, .35), 0 26px 48px -20px rgba(59, 111, 245, .55);
+}
+
+/* ---------- 1. Generic card ---------- */
+.card {
+  border-radius: var(--ck-r);
+  border-color: var(--ck-line);
+  box-shadow: var(--ck-sh);
+}
+.card.pad { padding: 22px; }
+@media (max-width: 560px) { .card.pad { padding: 16px; } }
+
+/* ---------- 2. Course (package) cards ---------- */
+.grid-3:has(> .pcard-wrap), .grid-3:has(> .pcard) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 22px; }
+.pcard {
+  border-radius: 24px;
+  border: 1px solid var(--ck-line);
+  box-shadow: var(--ck-sh);
+  transition: transform .3s var(--ck-ease), box-shadow .3s, border-color .3s;
+}
+.pcard:hover { transform: translateY(-6px); box-shadow: var(--ck-sh-hover); border-color: color-mix(in srgb, var(--brand-600, #2557e8) 40%, transparent); }
+.pcard-featured { border: 2px solid transparent; background: linear-gradient(var(--surface-solid), var(--surface-solid)) padding-box, linear-gradient(135deg, #ff7a00, #ffc83a, #2f6bff) border-box; }
+.pc-exam, .pc-tag, .pc-badge, .pc-share { white-space: nowrap; }
+.pc-body { padding: 18px 20px 4px; }
+.pc-body h3 { font-size: 18px; line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pc-meta { gap: 7px; }
+.pc-meta span { white-space: nowrap; font-weight: 600; border: 1px solid transparent; }
+.pc-meta span:nth-child(4n+1) { background: color-mix(in srgb, #2563eb 10%, var(--surface-solid)); color: color-mix(in srgb, #2563eb 80%, var(--ink)); }
+.pc-meta span:nth-child(4n+2) { background: color-mix(in srgb, #16a34a 10%, var(--surface-solid)); color: color-mix(in srgb, #16a34a 80%, var(--ink)); }
+.pc-meta span:nth-child(4n+3) { background: color-mix(in srgb, #f97316 12%, var(--surface-solid)); color: color-mix(in srgb, #ea580c 85%, var(--ink)); }
+.pc-meta span:nth-child(4n+4) { background: color-mix(in srgb, #7c3aed 10%, var(--surface-solid)); color: color-mix(in srgb, #7c3aed 80%, var(--ink)); }
+.pc-foot {
+  flex-wrap: wrap; row-gap: 10px;
+  margin-top: 14px; padding: 14px 20px 18px;
+  border-top: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-600, #2557e8) 5%, transparent), transparent);
+}
+.pc-price { flex-wrap: nowrap; white-space: nowrap; align-items: center; }
+.pc-price b { font-size: 25px; letter-spacing: -.5px; }
+.pc-price .badge, .pc-price .pc-off, .pc-price span { white-space: nowrap; }
+.pc-go { white-space: nowrap; padding: 10px 16px; font-size: 14px; margin-left: auto; }
+
+/* ---------- 3. Section / quick cards (course page, dashboard) ---------- */
+.qk { border-radius: 22px; box-shadow: var(--ck-sh); }
+.qk:hover { box-shadow: var(--ck-sh-hover); }
+.qk-chips span, .qk-chips em { white-space: nowrap; }
+.sec-card { border-radius: 22px; box-shadow: var(--ck-sh); transition: transform .25s var(--ck-ease), box-shadow .25s; }
+.sec-card:hover { transform: translateY(-4px); box-shadow: var(--ck-sh-hover); }
+
+/* ---------- 4. My courses (dashboard) ---------- */
+.mc { border-radius: 22px; border-color: var(--ck-line); box-shadow: var(--ck-sh); position: relative; }
+.mc::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; z-index: 3; background: linear-gradient(90deg, #2563eb, #7c3aed, #ff7a00); }
+.mc-trial::before { background: linear-gradient(90deg, #ff7a00, #ffc83a); }
+.mc:hover { transform: translateY(-5px); box-shadow: var(--ck-sh-hover); }
+
+/* ---------- 5. Stat tiles (test page) and course facts ---------- */
+.tile, .fx {
+  --tc: #2563eb;
+  position: relative; overflow: hidden;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tc) 8%, var(--surface-solid));
+  border: 1px solid color-mix(in srgb, var(--tc) 20%, transparent);
+  transition: transform .2s var(--ck-ease), box-shadow .2s;
+}
+.tile::before, .fx::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tc); opacity: .85; }
+.tile:hover, .fx:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -14px var(--tc); }
+.tile:nth-child(4n+2), .fx:nth-child(4n+2) { --tc: #16a34a; }
+.tile:nth-child(4n+3), .fx:nth-child(4n+3) { --tc: #f97316; }
+.tile:nth-child(4n+4), .fx:nth-child(4n+4) { --tc: #7c3aed; }
+.tile { padding: 14px 12px; }
+.tile .k { font-weight: 600; letter-spacing: .2px; }
+.tile .v { font-size: 22px; font-weight: 800; color: color-mix(in srgb, var(--tc) 75%, var(--ink)); }
+.fx b { color: color-mix(in srgb, var(--tc) 80%, var(--ink)); }
+.fx-card { border-radius: 22px; box-shadow: var(--ck-sh); border-color: var(--ck-line); }
+
+/* ---------- 6. Rows inside cards (test / notes lists) ---------- */
+.card > .list-item { position: relative; transition: background .2s, padding-left .2s; }
+.card > .list-item::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--grad, linear-gradient(180deg, #2563eb, #7c3aed)); opacity: 0; transition: opacity .2s; }
+.card > .list-item:hover { background: color-mix(in srgb, var(--brand-600, #2557e8) 5%, transparent); }
+.card > .list-item:hover::before { opacity: 1; }
+.card > .list-item:first-child { border-top-left-radius: var(--ck-r); border-top-right-radius: var(--ck-r); }
+.card > .list-item:last-child { border-bottom-left-radius: var(--ck-r); border-bottom-right-radius: var(--ck-r); }
+
+/* ---------- 7. Exam picker cards ---------- */
+.exam-card { border-radius: 16px; border-color: var(--ck-line); box-shadow: 0 1px 2px rgba(16, 38, 102, .05); }
+.exam-card::before { opacity: .55; }
+.exam-card:hover::before { opacity: 1; }
+.exam-card:hover { box-shadow: var(--ck-sh-hover); }
+
+/* ---------- 8. Profile / buy box / trial ---------- */
+.acc-card, .buy-box, .trial-card, .nx-card, .live-card, .ap-card, .ab-card { border-radius: 22px; }
+.buy-box { box-shadow: var(--ck-sh); }
+
+/* Less motion for people who ask for it */
+@media (prefers-reduced-motion: reduce) {
+  .pcard, .qk, .sec-card, .mc, .tile, .fx, .exam-card { transition: none !important; }
+  .pcard:hover, .qk:hover, .sec-card:hover, .mc:hover, .tile:hover, .fx:hover { transform: none !important; }
+}
+
+/* ---- 2026-12-21 g: colour strip at the bottom of the cards; course sections three in a row ---- */
+.qk::after { inset: auto 0 0; height: 5px; opacity: 1; }
+.sec-card::before { inset: auto 0 0; height: 5px; }
+.mc::before { inset: auto 0 0; height: 5px; }
+@media (min-width: 1024px) {
+  .sec-hub .qk-grid.qk-auto { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+  .sec-hub .qk-grid.qk-auto > .qk { grid-column: span 2; }
+  .sec-hub .qk-grid.qk-auto > .qk:last-child:nth-child(odd) { grid-column: span 2; }
+  /* last row never leaves a gap: one card alone spans the row, two cards share it */
+  .sec-hub .qk-grid.qk-auto > .qk:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  .sec-hub .qk-grid.qk-auto > .qk:nth-last-child(2):nth-child(3n+1),
+  .sec-hub .qk-grid.qk-auto > .qk:last-child:nth-child(3n+2) { grid-column: span 3; }
+  .sec-hub .qk-auto .qk-head { padding-right: 70px; }
+}
