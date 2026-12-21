@@ -145,10 +145,13 @@
     return panes;
   }
 
-  function secLabel(x) { return x.kind === "syllabus" ? t("pd.tabSyllabus") : x.kind === "notes" ? t("pd.tabNotes") : x.label; }
+  // Tests with no section of their own are the OMR practice papers: shown as "OMR Based Test"
+  function isOmrSec(x) { return x.kind === "tests" && (x.key === "practice" || /omr/i.test(x.label || "")); }
+  function secLabel(x) { return x.kind === "syllabus" ? t("pd.tabSyllabus") : x.kind === "notes" ? t("pd.tabNotes") : isOmrSec(x) ? "OMR Based Test" : x.label; }
   function secHref(x) { return "package.html?slug=" + encodeURIComponent(data.package.slug) + (x ? "&sec=" + encodeURIComponent(x.key) : ""); }
   function secDesc(x) {
     var key = "sec.d." + (x.kind === "tests" ? x.key.replace(/-\d+$/, "") : x.kind), s = t(key, { n: x.n_notes, s: x.n_subjects });
+    if (isOmrSec(x)) return { en: "Real exam style: mark answers on an OMR sheet – timer, result and explanations.", hi: "असली परीक्षा जैसा: OMR शीट पर उत्तर भरें – टाइमर, परिणाम व स्पष्टीकरण।" }[TK.lang] || "प्रत्यक्ष परीक्षेप्रमाणे OMR उत्तरपत्रिकेवर उत्तरे भरा – टायमर, निकाल व स्पष्टीकरण.";
     return s === key ? "" : s;
   }
   function secStats(x) {
