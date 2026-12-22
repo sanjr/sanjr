@@ -1,0 +1,20 @@
+TestKida – खरेदी वाढवण्यासाठी बदल (22 डिसें 2026)  –  testkida_update_v4.zip
+
+काय बदलले:
+1) Mobile वर तळाशी कायम दिसणारा बार: "🎁 15 प्रश्न मोफत" | "🔓 खरेदी – ₹199" (कोर्स पान व त्याचे विभाग).
+2) शीर्षकाखाली एक ओळ: "✅ एकदाच ₹199 – 117 चाचण्या + 18 नोट्स · 180 दिवस" + "UPI · GPay · PhonePe · कार्ड – Razorpay".
+3) लॉगिन नसलेला विद्यार्थी "खरेदी" दाबतो → थेट "नवीन खाते उघडा" (signup) → खाते बनताच पेमेंट आपोआप उघडते.
+   (आधी login पान येत होते; बहुतेक नवीन विद्यार्थ्यांचे खाते नसते.)
+4) दुरुस्ती: मोफत ट्रायलच्या निकालावरील "संपूर्ण कोर्स उघडा" बटण लॉगिन नसलेल्यांसाठी काहीच करत नव्हते → आता signup → पेमेंट.
+5) Instagram / ad मधून आलेल्यांसाठी: वरचा "TestKida App" पट्टा व मोठे पोस्टर लपवले, वर्णन 3 ओळींत – किंमत व बटणे लगेच दिसतात.
+6) Meta Pixel ची तयारी (assets/js/tk-growth.js): PageView, ViewContent, Lead (मोफत चाचणी), CompleteRegistration (signup),
+   InitiateCheckout, Purchase. Pixel ID टाकेपर्यंत बंद राहते.
+
+Upload (Hostinger File Manager → public_html):
+  testkida_update_v4.zip upload → Extract → Replace → zip delete → LiteSpeed/CDN cache Purge.
+  नंतर फोनवर पान 1-2 वेळा refresh करा (नवीन आवृत्ती: package.js v=20261222a, cards.css v=20261222a).
+
+Meta Pixel ID कसा मिळवायचा:
+  business.facebook.com → Events Manager → Connect data sources → Web → नाव "TestKida" → Pixel तयार
+  → 15-16 अंकी Pixel ID कॉपी करा व मला पाठवा (हा पासवर्ड नाही, पाठवणे सुरक्षित आहे).
+  मी tk-growth.js मध्ये ID टाकून छोटी zip देईन. नंतर Instagram ad मध्ये Goal "Website" + "Purchase / Lead" निवडता येईल.
