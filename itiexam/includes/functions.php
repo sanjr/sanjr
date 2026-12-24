@@ -184,6 +184,53 @@ function trades(bool $popularOnly = false): array
     $sql = "SELECT * FROM trades WHERE status = 'published' AND kind = 'trade'" . ($popularOnly ? ' AND is_popular = 1' : '') . ' ORDER BY sort_order, name';
     return db()->query($sql)->fetchAll();
 }
+/**
+ * Module names a trade's admin typed (Trades → Edit → Module names), one per line, under semester headings:
+ *   Semester 1            ← heading ("Sem 1", "1st Sem" also work); lines before any heading are for every semester
+ *   1: Safety Practice    ← "Module 1: …", "1 - …", "3.1: …" also work
+ * Returns [semester => ['1' => 'Safety Practice', '3.1' => '…']].
+ */
+function module_names(?string $text): array
+{
+    $out = []; $sem = 0;
+    foreach (preg_split('/\R/', (string)$text) as $line) {
+        $line = trim($line);
+        if ($line === '') continue;
+        if (preg_match('/^(?:sem(?:ester)?\s*-?\s*([1-4])|([1-4])(?:st|nd|rd|th)\s*sem(?:ester)?)\s*:?$/i', $line, $m)) { $sem = (int)($m[1] ?: $m[2]); continue; }
+        if (preg_match('/^(?:module|mod\.?|m)?\s*(\d{1,2}(?:\.\d{1,2})?)(?:\s*[:.)–—-]\s*|\s+)(.+)$/iu', $line, $m)) $out[$sem][$m[1]] = trim($m[2]);
+    }
+    return $out;
+}
+
+/** A test named only by its number – "Module1", "Module 3.1", "S1M3 1", "Sem 2 – Module 4" – as [semester or 0, '3' or '3.1', part or 0]; null for any other name. */
+function module_ref(string $title): ?array
+{
+    $t = trim($title);
+    $part = '(?:\s*[-_(]?\s*(?:part|pt\.?)?\s*(\d)\)?)?';
+    if (preg_match('/^S\s*([1-4])\s*[-_]?\s*M\s*(\d{1,2}(?:\.\d{1,2})?)' . $part . '$/i', $t, $m)) return [(int)$m[1], $m[2], (int)($m[3] ?? 0)];
+    if (preg_match('/^(?:(?:Sem(?:ester)?\s*([1-4])|([1-4])(?:st|nd|rd|th)\s*Sem(?:ester)?)\s*[–:-]?\s*)?(?:Module|Mod\.?)\s*[-–]?\s*(\d{1,2}(?:\.\d{1,2})?)' . $part . '$/iu', $t, $m))
+        return [(int)(($m[1] ?? '') ?: ($m[2] ?? 0)), $m[3], (int)($m[4] ?? 0)];
+    return null;
+}
+
+/** Semester written in a test's level ("Sem 2", "Semester 2", "2nd Sem"); 0 when none. */
+function level_semester(string $level): int
+{
+    return preg_match('/\bSem(?:ester)?\s*([1-4])\b|\b([1-4])(?:st|nd|rd|th)\s*Sem/i', $level, $m) ? (int)(($m[1] ?? '') ?: $m[2]) : 0;
+}
+
+/** Shown name of a test that is named only by its module number: "Module 3: Basic Electrical Practice", "Module 3 (Part 1): …".
+    $sem = the test's semester when known. The semester written in the name ("S1M3") is kept as "Sem 1 – " if $keepSem. */
+function module_title(string $title, int $sem, array $names, bool $keepSem = false): string
+{
+    if (!($r = module_ref($title))) return $title;
+    [$s, $mod, $part] = $r;
+    $s = $s ?: $sem;
+    $main = explode('.', $mod)[0];
+    $name = $names[$s][$mod] ?? $names[0][$mod] ?? $names[$s][$main] ?? $names[0][$main] ?? '';     // "3.2" without its own name → name of module 3
+    return ($keepSem && $r[0] ? "Sem {$r[0]} – " : '') . 'Module ' . $mod . ($part ? " (Part $part)" : '') . ($name !== '' ? ': ' . $name : '');
+}
+
 /** Picture of a trade card: the admin's own card image (centre square, as uploaded), else made from the trade image. */
 function trade_card_img(array $t, int $size = 200): string
 {

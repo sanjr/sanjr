@@ -5,7 +5,7 @@ require_login();
 
 $id = (int)($_GET['id'] ?? 0);
 $t = ['name' => '', 'slug' => '', 'full_name' => '', 'short_desc' => '', 'description' => '', 'content' => '', 'duration' => '', 'nsqf_level' => '', 'sector' => '',
-      'exam_pattern' => 'NCVT (CBT + Practical)', 'emoji' => '', 'image' => '', 'card_image' => '', 'card_color' => '#eef4ff', 'meta_title' => '', 'meta_description' => '', 'meta_keywords' => '',
+      'exam_pattern' => 'NCVT (CBT + Practical)', 'emoji' => '', 'image' => '', 'card_image' => '', 'module_names' => '', 'card_color' => '#eef4ff', 'meta_title' => '', 'meta_description' => '', 'meta_keywords' => '',
       'is_popular' => 1, 'status' => 'published', 'sort_order' => 0, 'kind' => 'trade'];
 if ($id) {
     $st = db()->prepare('SELECT * FROM trades WHERE id = ?');
@@ -16,7 +16,7 @@ if ($id) {
 $err = '';
 if (is_post()) {
     csrf_check();
-    $fields = ['name', 'full_name', 'short_desc', 'description', 'duration', 'nsqf_level', 'sector', 'exam_pattern', 'emoji', 'card_color', 'meta_title', 'meta_description', 'meta_keywords'];
+    $fields = ['name', 'full_name', 'short_desc', 'description', 'duration', 'nsqf_level', 'sector', 'exam_pattern', 'emoji', 'card_color', 'meta_title', 'meta_description', 'meta_keywords', 'module_names'];
     foreach ($fields as $f) $t[$f] = post($f);
     $t['content'] = $_POST['content'] ?? '';
     $t['slug'] = slugify(post('slug') ?: post('name'));
@@ -125,6 +125,38 @@ admin_header($id ? 'Edit Trade: ' . $t['name'] : 'Add New Trade', 'trades');
         <h2>About this trade (SEO content)</h2>
         <p class="muted">Write unique, useful content for this trade (300+ words helps Google ranking). Use the toolbar to add headings, lists, photos and tables.</p>
         <textarea name="content" rows="10" class="code" data-editor><?= e($t['content']) ?></textarea>
+      </section>
+      <section class="box" id="modules">
+        <h2>Module names (Mock Tests)</h2>
+        <p class="muted">Tests named only by their number – <b>Module1</b>, <b>Module 3.1</b>, <b>S1M3 1</b> – show the module name from here, e.g. “Module 1: Safety Practice and Hand Tools”. One module per line, under its semester. Tests whose name already has the module name stay as they are.</p>
+        <div class="grid2">
+          <label>Module names <textarea name="module_names" rows="12" class="code" placeholder="Semester 1&#10;1: Safety Practice and Hand Tools&#10;2: Wires, Joints and Soldering&#10;3: Basic Electrical Practice&#10;3.1: (a part with its own name, optional)&#10;&#10;Semester 2&#10;1: …"><?= e($t['module_names'] ?? '') ?></textarea></label>
+<?php
+    // preview: how this trade's mock tests are shown with these names
+    $prev = [];
+    if ($id) {
+        $ps = db()->prepare("SELECT title, level FROM trade_items WHERE trade_id = ? AND section = 'mock_tests' ORDER BY sort_order, id");
+        $ps->execute([$id]);
+        $mn = module_names($t['module_names'] ?? '');
+        foreach ($ps->fetchAll() as $r) {
+            if (!module_ref($r['title'])) continue;
+            $prev[] = [$r['level'], $r['title'], module_title($r['title'], level_semester((string)$r['level']), $mn, trim((string)$r['level']) === '')];
+        }
+    } ?>
+          <div>
+            <b style="font-size:13px">How the tests look on the website</b>
+<?php if ($prev): ?>
+            <div class="tablebox" style="margin-top:6px;font-size:13px"><table><tr><th>Semester</th><th>Test name</th><th>Shown as</th></tr>
+<?php foreach ($prev as [$lv, $old, $new]): ?>
+              <tr><td><?= e($lv ?: '–') ?></td><td><?= e($old) ?></td><td><?= str_contains($new, ':') ? e($new) : '<span style="color:#b45309">' . e($new) . ' – no name yet</span>' ?></td></tr>
+<?php endforeach; ?>
+            </table></div>
+            <p class="muted">Save to update this list.</p>
+<?php else: ?>
+            <p class="muted">No test of this trade is named only by its number – nothing to change.</p>
+<?php endif; ?>
+          </div>
+        </div>
       </section>
       <section class="box">
         <h2>Google SEO</h2>

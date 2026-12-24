@@ -17,6 +17,13 @@ $sections = trade_sections();
 $name = $t['name'];
 $years = trade_years($t['duration']);        // 1-year trades show no "1st Year" / "2nd Year"
 foreach (['mock_tests', 'videos'] as $sk) foreach ($items[$sk] as &$it) { $it['level'] = shown_level($it['level'] ?? '', $t['duration']); } unset($it);
+// Tests named only by their number ("Module1", "S1M3 1") show the module name typed in Admin → Trades → Edit → Module names
+$modNames = module_names($t['module_names'] ?? '');
+foreach ($items['mock_tests'] as &$it) {
+    if (!module_ref($it['title'])) continue;
+    [, $sm] = test_level($it['level'] !== '' ? $it['level'] : $it['title']);
+    $it['title'] = module_title($it['title'], $sm, $modNames, $it['level'] === '');
+} unset($it);
 $path = trade_url($t);
 
 /* MCQ dashboard: the logged-in student's best score on each test of this trade */
@@ -117,7 +124,7 @@ function video_section(string $name, array $list, int $tradeYears = 2): string
 /** Year and semester a test belongs to, read from its name ("Sem 3 – Module 2: …", "2nd Year – Module 1: …"). */
 function test_level(string $title): array
 {
-    $sem = preg_match('/\bSem(?:ester)?\s*([1-4])\b|\b([1-4])(?:st|nd|rd|th)\s*Sem/i', $title, $m) ? (int)($m[1] ?: $m[2]) : 0;
+    $sem = preg_match('/\bSem(?:ester)?\s*([1-4])\b|\b([1-4])(?:st|nd|rd|th)\s*Sem|^\s*S\s*([1-4])\s*[-_]?\s*M\s*\d/i', $title, $m) ? (int)(($m[1] ?? '') ?: (($m[2] ?? '') ?: ($m[3] ?? 0))) : 0;
     $year = $sem ? ($sem <= 2 ? 1 : 2) : 0;
     if (!$year && preg_match('/\b([12])(?:st|nd)?\s*Year\b|\bYear\s*([12])\b|\b(First|Second)\s*Year\b/i', $title, $m))
         $year = (int)($m[1] ?: ($m[2] ?? 0)) ?: (strcasecmp($m[3] ?? '', 'Second') === 0 ? 2 : 1);

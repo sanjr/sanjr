@@ -5,7 +5,7 @@
 require __DIR__ . '/includes/functions.php';
 
 $folder = preg_replace('/[^a-z0-9-]/', '', (string)($_GET['f'] ?? ''));
-$st = db()->prepare('SELECT c.*, t.name AS tname, t.slug AS tslug, t.duration AS tdur, t.kind AS tkind FROM cbt_tests c LEFT JOIN trades t ON t.id = c.trade_id WHERE c.folder = ?');
+$st = db()->prepare('SELECT c.*, t.name AS tname, t.slug AS tslug, t.duration AS tdur, t.kind AS tkind, t.module_names AS tmods FROM cbt_tests c LEFT JOIN trades t ON t.id = c.trade_id WHERE c.folder = ?');
 $st->execute([$folder]);
 $test = $st->fetch();
 // A test file address may start with the daily key ("k-…/") given to whoever was allowed to open the test
@@ -65,6 +65,10 @@ if (isset($_GET['p'])) {
 }
 
 /* ---------- the test page ---------- */
+// "Module1" / "S1M3 1" → "Module 1: <module name>" (Admin → Trades → Edit → Module names)
+$cbtSem = fn(array $c): int => level_semester((string)($c['level'] ?? ''));
+$modNames = module_names($test['tmods'] ?? '');
+$test['title'] = module_title($test['title'], $cbtSem($test), $modNames, trim((string)($test['level'] ?? '')) === '');
 if ($lv = shown_level($test['level'] ?? '', (string)$test['tdur'])) $test['title'] = $lv . ' – ' . $test['title'];   // "1st Year – Module 3" on the test page
 $name = $test['tname'] ?: 'ITI';
 $isPaper = ($test['kind'] ?? '') === 'paper';                                 // previous year paper instead of a mock test
@@ -75,6 +79,7 @@ if ($test['trade_id']) {
     $m = db()->prepare("SELECT * FROM cbt_tests WHERE trade_id = ? AND id <> ? AND status = 'published' ORDER BY created_at DESC LIMIT 6");
     $m->execute([$test['trade_id'], $test['id']]);
     $more = $m->fetchAll();
+    foreach ($more as &$o) $o['title'] = module_title($o['title'], $cbtSem($o), $modNames, trim((string)($o['level'] ?? '')) === ''); unset($o);
 }
 $desc = $test['description'] ?: "Free online CBT mock test: $name – {$test['title']}" . ($test['questions'] ? ", {$test['questions']} questions" : '') . ($test['minutes'] ? ", {$test['minutes']} minutes" : '') . '. Practise in the real NCVT ITI exam pattern.';
 $crumbs = [['Home', '/']];
