@@ -220,17 +220,23 @@ function db_migrate(PDO $pdo): void
     if (!setting('syllabi_dgt_2611')) { seed_syllabi_dgt(); setting_set('syllabi_dgt_2611', '1'); }   // syllabus PDFs from the DGT CTS list (Nov 2026)
     // A brand-new (or emptied) website gets the starter menus, trades, pages and settings right away,
     // even before the admin account is created. Sample jobs are only added by the admin setup.
-    if ((int)$pdo->query('SELECT COUNT(*) FROM trades')->fetchColumn() === 0 && (int)$pdo->query('SELECT COUNT(*) FROM menu_items')->fetchColumn() === 0) {
+    // Each one-time step runs only if its function is on the server: an old admin/inc/seed.php must not take the whole site down
+    // (the step is then done on a later visit, once the new file is uploaded).
+    if (function_exists('seed_starter') && (int)$pdo->query('SELECT COUNT(*) FROM trades')->fetchColumn() === 0 && (int)$pdo->query('SELECT COUNT(*) FROM menu_items')->fetchColumn() === 0) {
         seed_starter();
     }
     if (!setting('es_subject_done')) { make_es_subject($pdo); setting_set('es_subject_done', '1'); }
-    if (!setting('notes_fitter_seeded') && seed_notes_fitter()) setting_set('notes_fitter_seeded', '1');   // Fitter 1st Year theory notes (modules 1–8)
-    if (!setting('redirects_seeded')) { seed_redirects(); setting_set('redirects_seeded', '1'); }   // old WordPress links found on Google
-    if (!setting('seo_titles_2611')) { seo_titles_2611(); setting_set('seo_titles_2611', '1'); }   // search titles of the starter pages (only if never edited)
+    if (!setting('notes_fitter_seeded') && function_exists('seed_notes_fitter') && seed_notes_fitter()) setting_set('notes_fitter_seeded', '1');   // Fitter 1st Year theory notes (modules 1–8)
+    if (!setting('redirects_seeded') && function_exists('seed_redirects')) { seed_redirects(); setting_set('redirects_seeded', '1'); }   // old WordPress links found on Google
+    if (!setting('seo_titles_2611') && function_exists('seo_titles_2611')) { seo_titles_2611(); setting_set('seo_titles_2611', '1'); }   // search titles of the starter pages (only if never edited)
     // One-time fixes for sites installed with an older version (missing starter pages, old menu links)
-    if ((int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0) upgrade_content();
+    if (function_exists('upgrade_content') && (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0) upgrade_content();
     if (setting('footer_credit', "\0") === "\0") setting_set('footer_credit', 'Created & Developed by – Sanjay L. Rathod');
 
+    // a step skipped for an old seed.php: keep the old version number, so the setup runs again once the file is updated
+    foreach (['seed_starter', 'seed_notes_fitter', 'seed_redirects', 'seo_titles_2611', 'upgrade_content'] as $fn) {
+        if (!function_exists($fn)) { error_log("db_migrate: $fn() missing – admin/inc/seed.php on the server is old; upload it again"); return; }
+    }
     $pdo->prepare('DELETE FROM settings WHERE skey = ?')->execute(['schema_version']);
     $pdo->prepare('INSERT INTO settings (skey, svalue) VALUES (?, ?)')->execute(['schema_version', SCHEMA_VERSION]);
 }
