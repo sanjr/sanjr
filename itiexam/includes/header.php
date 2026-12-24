@@ -67,7 +67,7 @@ $stu = student();
   <link rel="preload" href="/assets/fonts/web/poppins-latin-fd1924.woff2" as="font" type="font/woff2" crossorigin>
   <style><?php require __DIR__ . '/fonts.css.php'; ?></style>
   <?= adsense_head() ?>
-  <link rel="stylesheet" href="/assets/css/style.css?v=43">
+  <link rel="stylesheet" href="/assets/css/style.css?v=44">
 <?php foreach (($meta['css'] ?? []) as $css): /* extra stylesheet of one kind of page, e.g. Theory Notes */ ?>  <link rel="stylesheet" href="<?= e($css) ?>">
 <?php endforeach; ?>
   <script src="/assets/js/main.js?v=20" defer></script>

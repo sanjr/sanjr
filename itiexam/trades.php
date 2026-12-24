@@ -42,9 +42,10 @@ require __DIR__ . '/includes/header.php';
 <?php $tc = ['c-blue', 'c-orange', 'c-green', 'c-purple', 'c-red', 'c-cyan', 'c-pink', 'c-teal'];
 foreach ($all as $i => $t): ?>
         <a class="tcard <?= $tc[$i % count($tc)] ?>" href="<?= e(trade_url($t)) ?>" data-name="<?= e(strtolower($t['name'] . ' ' . $t['full_name'] . ' ' . $t['short_desc'])) ?>">
-          <span class="tci"><?php if ($t['image']): ?><img src="<?= e(upload_url($t['image'])) ?>" alt="<?= e($t['name']) ?> ITI trade" width="44" height="44" loading="lazy"><?php else: ?><span aria-hidden="true"><?= e($t['emoji'] ?: '🛠️') ?></span><?php endif; ?></span>
+          <span class="tci<?= $t['image'] ? ' has-img' : '' ?>"><?php if ($t['image']): ?><img src="<?= e(trade_square_url($t['image'])) ?>" alt="<?= e($t['name']) ?> ITI trade" width="76" height="76" loading="lazy" decoding="async"><?php else: ?><span aria-hidden="true"><?= e($t['emoji'] ?: '🛠️') ?></span><?php endif; ?></span>
           <h2><?= e($t['name']) ?></h2>
-          <p><?= e($t['short_desc']) ?></p>
+<?php if (($sub = trade_subtitle($t)) !== ''): ?>          <p><?= e($sub) ?></p>
+<?php endif; ?>
           <span class="tc-cta">Start Preparing <?= icon('arrow') ?></span>
         </a>
 <?php if ($i === 7 && count($all) > 8 && ($adHtml = ad('trades_list', 'wide'))): ?>

@@ -184,6 +184,15 @@ function trades(bool $popularOnly = false): array
     $sql = "SELECT * FROM trades WHERE status = 'published' AND kind = 'trade'" . ($popularOnly ? ' AND is_popular = 1' : '') . ' ORDER BY sort_order, name';
     return db()->query($sql)->fetchAll();
 }
+/** Second line on a trade card: the short description, unless it is only a short form like "DM" or "CHNM" (then the full name, if different). */
+function trade_subtitle(array $t): string
+{
+    $sub = trim((string)$t['short_desc']);
+    if (str_contains($sub, ' ')) return $sub;
+    $full = trim((string)($t['full_name'] ?? ''));
+    return $full !== '' && strcasecmp($full, $t['name']) !== 0 ? $full : '';
+}
+
 /** Trades live at /trades/{slug}/; common subjects (Employability Skills …) at /{slug}/. */
 function trade_url(array $t): string { return (($t['kind'] ?? 'trade') === 'subject' ? '/' : '/trades/') . $t['slug'] . '/'; }
 
@@ -193,6 +202,41 @@ function subjects(): array
     return db()->query("SELECT * FROM trades WHERE status = 'published' AND kind = 'subject' ORDER BY sort_order, name")->fetchAll();
 }
 function upload_url(string $file): string { return $file ? UPLOAD_URL . '/' . rawurlencode($file) : ''; }
+
+/**
+ * Square picture of a trade for cards (made once, kept in uploads/thumbs/).
+ * Round pictures (transparent or plain corners, e.g. a circle with a ring) are cropped to the middle of the circle,
+ * so the card shows a full square picture; other pictures are cropped to their centre square. Small WebP = fast page.
+ * Falls back to the original file when the server cannot make pictures.
+ */
+function trade_square_url(string $file, int $size = 160): string
+{
+    if ($file === '' || str_contains($file, '/') || str_contains($file, '..')) return upload_url($file);
+    $src = UPLOAD_DIR . '/' . $file;
+    $webp = function_exists('imagewebp');
+    $name = pathinfo($file, PATHINFO_FILENAME) . "-sq$size." . ($webp ? 'webp' : 'png');
+    $dst = UPLOAD_DIR . '/thumbs/' . $name;
+    if (is_file($dst) && filemtime($dst) >= @filemtime($src)) return UPLOAD_URL . '/thumbs/' . rawurlencode($name);
+    if (!is_file($src) || !function_exists('imagecreatefromstring') || filesize($src) > 12 * 1024 * 1024) return upload_url($file);
+    $im = @imagecreatefromstring((string)file_get_contents($src));
+    if (!$im) return upload_url($file);
+    $w = imagesx($im); $h = imagesy($im); $side = min($w, $h);
+    // round picture? the four corners are transparent, or all the same plain colour
+    $px = fn($x, $y) => imagecolorsforindex($im, imagecolorat($im, $x, $y));
+    $m = max(1, (int)($side * 0.02));
+    $c = [$px($m, $m), $px($w - 1 - $m, $m), $px($m, $h - 1 - $m), $px($w - 1 - $m, $h - 1 - $m)];
+    $clear = count(array_filter($c, fn($p) => $p['alpha'] >= 100)) === 4;
+    $same = !array_filter($c, fn($p) => abs($p['red'] - $c[0]['red']) + abs($p['green'] - $c[0]['green']) + abs($p['blue'] - $c[0]['blue']) > 24);
+    $round = abs($w - $h) <= $side * 0.06 && ($clear || $same);
+    $crop = (int)round($side * ($round ? 0.70 : 1.0));        // inside the ring of a round picture
+    $out = imagecreatetruecolor($size, $size);
+    imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
+    imagecopyresampled($out, $im, 0, 0, (int)(($w - $crop) / 2), (int)(($h - $crop) / 2), $size, $size, $crop, $crop);
+    if (!is_dir(UPLOAD_DIR . '/thumbs') && !@mkdir(UPLOAD_DIR . '/thumbs', 0755, true)) return upload_url($file);
+    $ok = $webp ? @imagewebp($out, $dst . '.tmp', 82) : @imagepng($out, $dst . '.tmp', 9);
+    if (!$ok || !@rename($dst . '.tmp', $dst)) return upload_url($file);
+    return UPLOAD_URL . '/thumbs/' . rawurlencode($name);
+}
 
 /**
  * Content sections of a trade page. Admin adds items to each section; empty sections are hidden.

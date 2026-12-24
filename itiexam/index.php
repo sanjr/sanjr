@@ -241,15 +241,21 @@ require __DIR__ . '/includes/header.php';
         </div>
         <div class="htrades">
 <?php foreach ($homeTrades as $i => $t): $n = (int)($testCount[$t['id']] ?? 0); ?>
+<?php $sub = trade_subtitle($t); $dur = trim($t['duration']); ?>
           <a class="htrade" href="<?= e(trade_url($t)) ?>" style="--tbg:<?= e($t['card_color'] ?: '#eef3ff') ?>">
-            <span class="ht-ic"><?php if ($t['image']): ?><img src="<?= e(upload_url($t['image'])) ?>" alt="<?= e($t['name']) ?> ITI trade" width="52" height="52" loading="lazy"><?php else: ?><span aria-hidden="true"><?= e($t['emoji'] ?: '🛠️') ?></span><?php endif; ?></span>
+            <span class="ht-top">
+              <span class="ht-ic<?= $t['image'] ? ' has-img' : '' ?>"><?php if ($t['image']): ?><img src="<?= e(trade_square_url($t['image'])) ?>" alt="<?= e($t['name']) ?> ITI trade" width="64" height="64" loading="lazy" decoding="async"><?php else: ?><span aria-hidden="true"><?= e($t['emoji'] ?: '🛠️') ?></span><?php endif; ?></span>
+<?php if ($dur !== ''): ?>              <span class="ht-dur"><?= e($dur) ?></span>
+<?php endif; ?>
+            </span>
             <h3><?= e($t['name']) ?></h3>
-            <p><?= e($t['short_desc']) ?></p>
+<?php if ($sub !== ''): ?>            <p><?= e($sub) ?></p>
+<?php endif; ?>
             <span class="ht-foot"><span class="ht-tag"><?= icon('clip') ?> <?= $n ? $n . ' Mock Test' . ($n > 1 ? 's' : '') : 'Study &amp; Tests' ?></span><span class="ht-go"><?= icon('arrow') ?></span></span>
           </a>
 <?php endforeach; ?>
           <a class="htrade ht-all" href="/trades/">
-            <span class="ht-ic"><?= icon('list') ?></span>
+            <span class="ht-top"><span class="ht-ic"><?= icon('list') ?></span></span>
             <h3>All Trades</h3>
             <p><?= count(trades()) ?>+ ITI trades: notes, MCQ and mock tests</p>
             <span class="ht-foot"><span class="ht-tag">View All</span><span class="ht-go"><?= icon('arrow') ?></span></span>
