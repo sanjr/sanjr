@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 
-const SCHEMA_VERSION = '25';
+const SCHEMA_VERSION = '26';
 
 function db(): PDO
 {
@@ -118,6 +118,8 @@ function db_migrate(PDO $pdo): void
     add_column($pdo, 'trade_items', 'level', "VARCHAR(20) NOT NULL DEFAULT ''");
     // v20: a "trade" can also be a common subject (Employability Skills …) – same tools, own address, not in trade lists
     add_column($pdo, 'trades', 'kind', "VARCHAR(20) NOT NULL DEFAULT 'trade'");
+    // v26: own picture for the trade cards (homepage and All Trades); empty = the trade image is used
+    add_column($pdo, 'trades', 'card_image', "VARCHAR(255) NOT NULL DEFAULT ''");
     // v18: Video Learning – a thumbnail for uploaded videos, and when an item was added
     add_column($pdo, 'trade_items', 'image', "VARCHAR(255) NOT NULL DEFAULT ''");
     add_column($pdo, 'trade_items', 'created_at', "VARCHAR(20) NOT NULL DEFAULT ''");

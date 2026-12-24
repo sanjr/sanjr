@@ -5,7 +5,7 @@ require_login();
 
 $id = (int)($_GET['id'] ?? 0);
 $t = ['name' => '', 'slug' => '', 'full_name' => '', 'short_desc' => '', 'description' => '', 'content' => '', 'duration' => '', 'nsqf_level' => '', 'sector' => '',
-      'exam_pattern' => 'NCVT (CBT + Practical)', 'emoji' => '', 'image' => '', 'card_color' => '#eef4ff', 'meta_title' => '', 'meta_description' => '', 'meta_keywords' => '',
+      'exam_pattern' => 'NCVT (CBT + Practical)', 'emoji' => '', 'image' => '', 'card_image' => '', 'card_color' => '#eef4ff', 'meta_title' => '', 'meta_description' => '', 'meta_keywords' => '',
       'is_popular' => 1, 'status' => 'published', 'sort_order' => 0, 'kind' => 'trade'];
 if ($id) {
     $st = db()->prepare('SELECT * FROM trades WHERE id = ?');
@@ -38,10 +38,12 @@ if (is_post()) {
         try {
             $new = handle_upload('image');
             if ($new || isset($_POST['remove_image'])) { delete_upload($t['image']); $t['image'] = $new; }
+            $new = handle_upload('card_image');
+            if ($new || isset($_POST['remove_card_image'])) { delete_card_image($t['card_image'] ?? ''); $t['card_image'] = $new; }
         } catch (RuntimeException $ex) { $err = $ex->getMessage(); }
     }
     if (!$err) {
-        $cols = array_merge($fields, ['content', 'slug', 'is_popular', 'status', 'sort_order', 'image', 'kind']);
+        $cols = array_merge($fields, ['content', 'slug', 'is_popular', 'status', 'sort_order', 'image', 'card_image', 'kind']);
         $vals = array_map(fn($c) => $t[$c], $cols);
         if ($id) {
             $sql = 'UPDATE trades SET ' . implode(', ', array_map(fn($c) => "$c = ?", $cols)) . ', updated_at = ? WHERE id = ?';
@@ -98,6 +100,13 @@ admin_header($id ? 'Edit Trade: ' . $t['name'] : 'Add New Trade', 'trades');
           <label>Trade image (JPG/PNG/WEBP, max <?= MAX_UPLOAD_BYTES >> 20 ?> MB) <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"></label>
 <?php if ($t['image']): ?>
           <div class="preview"><img src="<?= e(upload_url($t['image'])) ?>" alt=""><label class="check"><input type="checkbox" name="remove_image"> Remove image</label></div>
+<?php endif; ?>
+          <label>Card image – the square picture on the homepage and All Trades cards <span class="hint">Square picture works best (e.g. 400 × 400). Leave empty to use the trade image above.</span>
+            <input type="file" name="card_image" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+<?php if (!empty($t['card_image'])): ?>
+          <div class="preview"><img src="<?= e(trade_card_img($t)) ?>" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:18px"><label class="check"><input type="checkbox" name="remove_card_image"> Remove card image</label></div>
+<?php elseif ($t['image']): ?>
+          <p class="muted">Card shows now: <img src="<?= e(trade_card_img($t)) ?>" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:12px;vertical-align:middle"> (made from the trade image)</p>
 <?php endif; ?>
           <div class="grid2 tight">
             <label>Emoji (used if no image) <input name="emoji" value="<?= e($t['emoji']) ?>" maxlength="8" placeholder="🖥️"></label>

@@ -1127,106 +1127,92 @@ a:hover .btn-sm, .btn-sm:hover { background: linear-gradient(135deg, var(--blue-
 .va-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(31, 79, 214, .36); }
 .va-btn:hover .va-ic { transform: translateX(3px); }
 
-.htrades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+/* Popular ITI Trades: 3 cards a row (Admin → Homepage sets the rows), picture left, details right, "Start" at the bottom */
+.htrades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .htrade {
-  position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; min-width: 0;
-  padding: 22px 20px 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line);
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-template-rows: 1fr auto;
+  column-gap: 18px; min-width: 0; padding: 20px; border-radius: 22px; background: var(--card); border: 1px solid var(--line);
   box-shadow: var(--shadow); overflow: hidden; color: var(--ink);
   transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
 }
 .htrade::before {
   content: ""; position: absolute; z-index: -1; inset: 0;
-  background: linear-gradient(180deg, var(--tbg, #eef3ff) 0%, var(--tbg, #eef3ff) 30%, #fff 74%);
+  background: linear-gradient(115deg, var(--tbg, #eef3ff) 0%, color-mix(in srgb, var(--tbg, #eef3ff) 55%, #fff) 38%, #fff 72%);
 }
 .htrade::after {
-  content: ""; position: absolute; z-index: -1; width: 120px; height: 120px; right: -42px; top: -42px; border-radius: 50%;
-  background: #fff; opacity: .55; transition: transform .45s var(--ease);
+  content: ""; position: absolute; z-index: -1; width: 150px; height: 150px; right: -60px; top: -60px; border-radius: 50%;
+  background: #fff; opacity: .6; transition: transform .45s var(--ease);
 }
-.ht-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; }
-/* trade picture: a rounded square that the (square-cropped) picture fills edge to edge */
+/* the card picture: a rounded square filled edge to edge (Trades → Edit → Card image) */
 .ht-ic {
-  display: grid; place-items: center; flex-shrink: 0; width: 64px; height: 64px; border-radius: 16px; overflow: hidden;
-  background: #fff; font-size: 36px; line-height: 1;
-  box-shadow: 0 8px 18px rgba(11, 20, 48, .12), 0 0 0 1px rgba(11, 20, 48, .06);
+  display: grid; place-items: center; width: 88px; height: 88px; border-radius: 20px; overflow: hidden;
+  background: #fff; font-size: 44px; line-height: 1;
+  box-shadow: 0 10px 22px rgba(11, 20, 48, .13), 0 0 0 1px rgba(11, 20, 48, .06);
   transition: transform .35s var(--ease), box-shadow .35s var(--ease);
 }
 .ht-ic.has-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ht-ic .ic { width: 30px; height: 30px; }
-.ht-dur {
-  margin-top: 2px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .85); border: 1px solid var(--line);
-  color: var(--muted); font-size: 11.5px; font-weight: 600; line-height: 1.2; white-space: nowrap;
-}
-/* full name (never cut), description up to two lines; the footer sits at the bottom of every card */
-.htrade h3 {
-  margin-top: 16px; width: 100%; font-size: 17.5px; font-weight: 700; line-height: 1.28; text-wrap: pretty;
-}
+.ht-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding-top: 2px; }
+.htrade h3 { font-size: 18px; font-weight: 700; line-height: 1.25; text-wrap: pretty; }
 .htrade p {
-  margin-top: 6px; width: 100%; font-size: 13px; line-height: 1.45; color: var(--muted);
+  font-size: 13px; line-height: 1.45; color: var(--muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.ht-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: auto; padding-top: 16px; border-top: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); }
+.ht-dur {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; padding: 3px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, .9); border: 1px solid var(--line); color: var(--muted); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.ht-dur .ic { width: 12px; height: 12px; }
+.ht-foot {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line);
+}
 .ht-tag {
-  display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 5px 10px; border-radius: 999px;
-  background: var(--tint); color: var(--blue); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 11px; border-radius: 999px;
+  background: var(--tint); color: var(--blue); font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.ht-tag .ic { width: 13px; height: 13px; flex-shrink: 0; }
+.ht-tag .ic { width: 14px; height: 14px; flex-shrink: 0; }
 .ht-go {
-  display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; color: #fff;
-  background: linear-gradient(135deg, var(--blue), var(--navy)); box-shadow: 0 6px 14px rgba(31, 79, 214, .32);
-  transition: transform .3s var(--ease);
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 36px; padding: 0 14px 0 16px; border-radius: 999px; color: #fff;
+  font: 600 13px/1 var(--font-head); background: linear-gradient(135deg, var(--blue), var(--navy)); box-shadow: 0 6px 14px rgba(31, 79, 214, .30);
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
 }
-.ht-go .ic { width: 17px; height: 17px; }
+.ht-go .ic { width: 16px; height: 16px; transition: transform .3s var(--ease); }
 .htrade:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--blue) 30%, var(--line)); box-shadow: var(--shadow-h); }
-.htrade:hover .ht-ic { transform: scale(1.05); box-shadow: 0 12px 24px rgba(11, 20, 48, .18), 0 0 0 1px rgba(11, 20, 48, .06); }
-.htrade:hover::after { transform: scale(1.25); }
-.htrade:hover .ht-go { transform: translateX(4px); }
+.htrade:hover .ht-ic { transform: scale(1.04); box-shadow: 0 14px 26px rgba(11, 20, 48, .18), 0 0 0 1px rgba(11, 20, 48, .06); }
+.htrade:hover::after { transform: scale(1.2); }
+.htrade:hover .ht-go .ic { transform: translateX(3px); }
 .htrade:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 3px; }
-/* "All trades" card: only where the grid has room for it (tablet) or in the phone carousel */
-.ht-all { display: none; color: #fff; border-color: transparent; background: linear-gradient(150deg, var(--blue) 0%, var(--navy) 100%); }
-.ht-all::before { display: none; }
-.ht-all::after { background: rgba(255, 255, 255, .10); }
-.ht-all .ht-ic { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: none; }
-.ht-all h3 { color: #fff; }
-.ht-all p { color: rgba(255, 255, 255, .78); }
-.ht-all .ht-tag { background: rgba(255, 255, 255, .16); color: #fff; }
-.ht-all .ht-go { background: #fff; color: var(--blue); }
+/* "View All Trades" under the cards */
+.ht-more { display: flex; justify-content: center; margin-top: 28px; }
+.va-btn.va-lg { padding: 9px 9px 9px 24px; gap: 12px; font-size: 15px; }
+.va-btn.va-lg .va-ic { width: 34px; height: 34px; }
 
-@media (max-width: 1279px) and (min-width: 1024px) {
-  .htrades { gap: 14px; }
-  .htrade { padding: 18px 16px 16px; }
-  .ht-ic { width: 58px; height: 58px; font-size: 32px; }
-  .htrade h3 { font-size: 16.5px; }
+@media (max-width: 1199px) and (min-width: 768px) {
+  .htrades { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 }
-@media (max-width: 1023px) and (min-width: 768px) {
-  .htrades { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ht-all { display: flex; }
-}
-/* Phones: app-like swipe row, about 2 cards visible, snap to each card */
+/* Phones: 2 cards a row, picture on top */
 @media (max-width: 767px) {
-  .htrades-sec .sec-head { align-items: center; margin-bottom: 14px; }
+  .htrades-sec .sec-head { margin-bottom: 14px; }
   .sec-sub { font-size: 12.5px; margin-top: 4px; }
-  .va-btn { padding: 5px 5px 5px 12px; gap: 6px; font-size: 12.5px; }
-  .va-btn .va-ic { width: 26px; height: 26px; }
-  .htrades {
-    display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
-    margin: 0 -16px; padding: 4px 16px 18px; scroll-padding: 0 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  }
-  .htrades::-webkit-scrollbar { display: none; }
-  .htrade { flex: 0 0 min(46%, 190px); scroll-snap-align: start; padding: 16px 14px 14px; border-radius: 20px; }
+  .htrades { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .htrade { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding: 14px 12px 12px; border-radius: 18px; }
   .htrade:hover { transform: none; }
-  .ht-all { display: flex; }
-  .ht-ic { width: 52px; height: 52px; border-radius: 14px; font-size: 28px; }
-  .ht-ic .ic { width: 26px; height: 26px; }
-  .ht-dur { font-size: 10px; padding: 3px 7px; }
-  .htrade h3 { margin-top: 12px; font-size: 15px; }
+  .htrade::before { background: linear-gradient(180deg, var(--tbg, #eef3ff) 0%, #fff 70%); }
+  .ht-ic { width: 60px; height: 60px; border-radius: 16px; font-size: 32px; margin-bottom: 10px; }
+  .ht-body { gap: 4px; }
+  .htrade h3 { font-size: 14.5px; }
   .htrade p { font-size: 11.5px; }
-  .ht-foot { padding-top: 12px; }
+  .ht-dur { font-size: 10px; padding: 2px 7px; }
+  .ht-dur .ic { display: none; }
+  .ht-foot { margin-top: 10px; padding-top: 10px; gap: 6px; }
   .ht-tag { font-size: 10.5px; padding: 4px 8px; }
   .ht-tag .ic { display: none; }
-  .ht-go { width: 32px; height: 32px; }
+  .ht-go { width: 32px; height: 32px; padding: 0; justify-content: center; }
+  .ht-go > span { display: none; }
+  .ht-more { margin-top: 18px; }
+  .va-btn.va-lg { width: 100%; justify-content: space-between; font-size: 14px; padding: 7px 7px 7px 20px; }
 }
-@media (max-width: 380px) { .sec-sub { display: none; } }
-@media (prefers-reduced-motion: reduce) { .htrade, .ht-ic, .ht-go, .htrade::after, .va-btn, .va-ic { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .htrade, .ht-ic, .ht-go, .ht-go .ic, .htrade::after, .va-btn, .va-ic { transition: none; } }
 
 /* =====================================================================
    Theme v6 – one card system for every page: trustworthy blue + logo

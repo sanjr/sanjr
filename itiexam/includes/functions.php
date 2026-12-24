@@ -184,6 +184,23 @@ function trades(bool $popularOnly = false): array
     $sql = "SELECT * FROM trades WHERE status = 'published' AND kind = 'trade'" . ($popularOnly ? ' AND is_popular = 1' : '') . ' ORDER BY sort_order, name';
     return db()->query($sql)->fetchAll();
 }
+/** Picture of a trade card: the admin's own card image (centre square, as uploaded), else made from the trade image. */
+function trade_card_img(array $t, int $size = 200): string
+{
+    if (!empty($t['card_image'])) return trade_square_url($t['card_image'], $size, false);
+    return !empty($t['image']) ? trade_square_url($t['image'], $size) : '';
+}
+
+/** Trades for the homepage cards: the "popular" ones first, then others to fill all places. */
+function home_trades(int $n): array
+{
+    $pop = trades(true);
+    if (count($pop) >= $n) return array_slice($pop, 0, $n);
+    $ids = array_column($pop, 'id');
+    foreach (trades() as $t) { if (count($pop) >= $n) break; if (!in_array($t['id'], $ids)) $pop[] = $t; }
+    return $pop;
+}
+
 /** Second line on a trade card: the short description, unless it is only a short form like "DM" or "CHNM" (then the full name, if different). */
 function trade_subtitle(array $t): string
 {
@@ -209,12 +226,12 @@ function upload_url(string $file): string { return $file ? UPLOAD_URL . '/' . ra
  * so the card shows a full square picture; other pictures are cropped to their centre square. Small WebP = fast page.
  * Falls back to the original file when the server cannot make pictures.
  */
-function trade_square_url(string $file, int $size = 160): string
+function trade_square_url(string $file, int $size = 160, bool $detectRound = true): string
 {
     if ($file === '' || str_contains($file, '/') || str_contains($file, '..')) return upload_url($file);
     $src = UPLOAD_DIR . '/' . $file;
     $webp = function_exists('imagewebp');
-    $name = pathinfo($file, PATHINFO_FILENAME) . "-sq$size." . ($webp ? 'webp' : 'png');
+    $name = pathinfo($file, PATHINFO_FILENAME) . "-sq$size" . ($detectRound ? '' : 'c') . '.' . ($webp ? 'webp' : 'png');
     $dst = UPLOAD_DIR . '/thumbs/' . $name;
     if (is_file($dst) && filemtime($dst) >= @filemtime($src)) return UPLOAD_URL . '/thumbs/' . rawurlencode($name);
     if (!is_file($src) || !function_exists('imagecreatefromstring') || filesize($src) > 12 * 1024 * 1024) return upload_url($file);
@@ -227,7 +244,7 @@ function trade_square_url(string $file, int $size = 160): string
     $c = [$px($m, $m), $px($w - 1 - $m, $m), $px($m, $h - 1 - $m), $px($w - 1 - $m, $h - 1 - $m)];
     $clear = count(array_filter($c, fn($p) => $p['alpha'] >= 100)) === 4;
     $same = !array_filter($c, fn($p) => abs($p['red'] - $c[0]['red']) + abs($p['green'] - $c[0]['green']) + abs($p['blue'] - $c[0]['blue']) > 24);
-    $round = abs($w - $h) <= $side * 0.06 && ($clear || $same);
+    $round = $detectRound && abs($w - $h) <= $side * 0.06 && ($clear || $same);
     $crop = (int)round($side * ($round ? 0.70 : 1.0));        // inside the ring of a round picture
     $out = imagecreatetruecolor($size, $size);
     imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));

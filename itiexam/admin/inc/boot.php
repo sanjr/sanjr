@@ -103,6 +103,14 @@ function delete_upload(string $name): void
     if ($name && basename($name) === $name && is_file(UPLOAD_DIR . '/' . $name)) @unlink(UPLOAD_DIR . '/' . $name);
 }
 
+/** Deletes a card picture and the small square copies made from it (uploads/thumbs/). */
+function delete_card_image(string $name): void
+{
+    if ($name === '' || basename($name) !== $name) return;
+    delete_upload($name);
+    foreach (glob(UPLOAD_DIR . '/thumbs/' . pathinfo($name, PATHINFO_FILENAME) . '-sq*') ?: [] as $f) @unlink($f);
+}
+
 /**
  * Stores an uploaded HTML test (.html/.htm, or a .zip with the HTML plus its css/js/images) in data/tests/{folder}/.
  * Only safe file types are kept; PHP and other server scripts are never written. Returns [folder, entry file].

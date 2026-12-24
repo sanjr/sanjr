@@ -226,10 +226,11 @@ require __DIR__ . '/includes/header.php';
     <div class="container"><?= ad('home_top', 'wide') ?></div>
 
 <?php if ($show('trades')):
-    $homeTrades = array_slice(trades(true), 0, max(1, (int)(setting('home_trades_count') ?: 5)));
+    $homeTrades = home_trades(3 * max(1, min(4, (int)(setting('home_trades_rows') ?: 2))));   // 3 cards per row, 2 rows unless changed in Admin → Homepage
     $testCount = db()->query("SELECT trade_id, COUNT(*) FROM trade_items WHERE section = 'mock_tests' AND url NOT IN ('', '#') GROUP BY trade_id")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $allTrades = count(trades());
 ?>
-    <!-- ===== Popular Trades ===== -->
+    <!-- ===== Popular Trades: 3 × 2 cards, then "View All Trades" ===== -->
     <section class="section htrades-sec" aria-labelledby="trades-h">
       <div class="container">
         <div class="sec-head">
@@ -237,29 +238,23 @@ require __DIR__ . '/includes/header.php';
             <h2 id="trades-h">Popular ITI Trades</h2>
             <p class="sec-sub">Choose your trade and start practising today</p>
           </div>
-          <a href="/trades/" class="va-btn">View All Trades <span class="va-ic"><?= icon('arrow') ?></span></a>
         </div>
         <div class="htrades">
-<?php foreach ($homeTrades as $i => $t): $n = (int)($testCount[$t['id']] ?? 0); ?>
-<?php $sub = trade_subtitle($t); $dur = trim($t['duration']); ?>
+<?php foreach ($homeTrades as $t): $n = (int)($testCount[$t['id']] ?? 0); $img = trade_card_img($t); $sub = trade_subtitle($t); $dur = trim($t['duration']); ?>
           <a class="htrade" href="<?= e(trade_url($t)) ?>" style="--tbg:<?= e($t['card_color'] ?: '#eef3ff') ?>">
-            <span class="ht-top">
-              <span class="ht-ic<?= $t['image'] ? ' has-img' : '' ?>"><?php if ($t['image']): ?><img src="<?= e(trade_square_url($t['image'])) ?>" alt="<?= e($t['name']) ?> ITI trade" width="64" height="64" loading="lazy" decoding="async"><?php else: ?><span aria-hidden="true"><?= e($t['emoji'] ?: '🛠️') ?></span><?php endif; ?></span>
-<?php if ($dur !== ''): ?>              <span class="ht-dur"><?= e($dur) ?></span>
+            <span class="ht-ic<?= $img ? ' has-img' : '' ?>"><?php if ($img): ?><img src="<?= e($img) ?>" alt="<?= e($t['name']) ?> ITI trade" width="88" height="88" loading="lazy" decoding="async"><?php else: ?><span aria-hidden="true"><?= e($t['emoji'] ?: '🛠️') ?></span><?php endif; ?></span>
+            <span class="ht-body">
+              <h3><?= e($t['name']) ?></h3>
+<?php if ($sub !== ''): ?>              <p><?= e($sub) ?></p>
+<?php endif; if ($dur !== ''): ?>              <span class="ht-dur"><?= icon('clock') ?><?= e($dur) ?></span>
 <?php endif; ?>
             </span>
-            <h3><?= e($t['name']) ?></h3>
-<?php if ($sub !== ''): ?>            <p><?= e($sub) ?></p>
-<?php endif; ?>
-            <span class="ht-foot"><span class="ht-tag"><?= icon('clip') ?> <?= $n ? $n . ' Mock Test' . ($n > 1 ? 's' : '') : 'Study &amp; Tests' ?></span><span class="ht-go"><?= icon('arrow') ?></span></span>
+            <span class="ht-foot"><span class="ht-tag"><?= icon('clip') ?> <?= $n ? $n . ' Mock Test' . ($n > 1 ? 's' : '') : 'Notes &amp; Tests' ?></span><span class="ht-go"><span>Start</span><?= icon('arrow') ?></span></span>
           </a>
 <?php endforeach; ?>
-          <a class="htrade ht-all" href="/trades/">
-            <span class="ht-top"><span class="ht-ic"><?= icon('list') ?></span></span>
-            <h3>All Trades</h3>
-            <p><?= count(trades()) ?>+ ITI trades: notes, MCQ and mock tests</p>
-            <span class="ht-foot"><span class="ht-tag">View All</span><span class="ht-go"><?= icon('arrow') ?></span></span>
-          </a>
+        </div>
+        <div class="ht-more">
+          <a href="/trades/" class="va-btn va-lg">View All <?= $allTrades ?> Trades <span class="va-ic"><?= icon('arrow') ?></span></a>
         </div>
       </div>
     </section>
