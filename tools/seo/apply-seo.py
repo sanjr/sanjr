@@ -22,6 +22,9 @@ if _ogp.exists():
     for _c in json.loads(_ogp.read_text(encoding="utf-8")):
         if (pathlib.Path(__file__).resolve().parents[2] / "assets/img/og" / (_c["slug"] + ".jpg")).exists():
             OG_BY_PATH[_c["path"]] = SITE + "/assets/img/og/" + _c["slug"] + ".jpg"
+# home page: the site banner supplied by the owner (assets/img/og/home-banner.jpg) wins over the generated image
+if (pathlib.Path(__file__).resolve().parents[2] / "assets/img/og/home-banner.jpg").exists():
+    OG_BY_PATH["index.html"] = SITE + "/assets/img/og/home-banner.jpg"
 og_of = lambda path: OG_BY_PATH.get(path, OG_IMG)
 LOGO = SITE + "/assets/img/icon-512.png"
 TODAY = datetime.date.today().isoformat()
