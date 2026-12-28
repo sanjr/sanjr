@@ -693,7 +693,9 @@
         '<header class="site-header">' +
         '<a class="brand" href="' + ROOT + 'index.html">' + LOGO +
         '<span class="brand-text"><span class="b2">COPA MCQ</span><span class="b3">' + t("tagline") + "</span></span></a>" +
-        '<nav class="main-nav" aria-label="Main">' + links() + "</nav>" +
+        '<nav class="main-nav" aria-label="Main">' + links() +
+        '<div class="nav-more" hidden><button type="button" class="more-btn" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-ellipsis"></i><span class="lbl">' +
+        ({ en: "More", hi: "और", mr: "अधिक" }[lang] || "More") + '</span><i class="fa-solid fa-chevron-down cv"></i></button><div class="more-menu" role="menu"></div></div></nav>' +
         '<div class="header-actions">' +
         '<label class="sr-only" for="langSel">Language</label><select class="lang-select" id="langSel">' +
         '<option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option></select>' +
@@ -733,20 +735,43 @@
   /* show the full menu whenever it fits; otherwise collapse to the ☰ drop-down */
   function fitHeader() {
     const h = document.querySelector(".site-header"); if (!h) return;
+    const nav = h.querySelector(".main-nav"), more = nav && nav.querySelector(".nav-more"), menu = more && more.querySelector(".more-menu"), mb = more && more.querySelector(".more-btn");
+    if (more) {
+      const close = () => { more.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); };
+      mb.addEventListener("click", (e) => { e.stopPropagation(); const o = more.classList.toggle("open"); mb.setAttribute("aria-expanded", o); });
+      document.addEventListener("click", (e) => { if (!more.contains(e.target)) close(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    }
     const check = () => {
       h.classList.remove("collapsed", "compact");
-      const nav = h.querySelector(".main-nav"), brand = h.querySelector(".brand"), act = h.querySelector(".header-actions");
+      const brand = h.querySelector(".brand"), act = h.querySelector(".header-actions");
       if (!nav || !brand || !act) return;
+      if (menu) { [...menu.children].forEach((a) => nav.insertBefore(a, more)); more.hidden = true; more.classList.remove("open"); }
       const narrow = () => {
         const b = brand.getBoundingClientRect(), n = nav.getBoundingClientRect(), a = act.getBoundingClientRect();
         return window.innerWidth < 760 || n.left < b.right + 8 || n.right > a.left - 8 || h.scrollWidth > h.clientWidth + 1 || n.height > 56;
       };
-      // 1) full menu  2) menu without icons  3) ☰ menu button
+      // 1) full menu  2) menu without icons  3) last links go into "More ▾"  4) ☰ menu button (phones)
       let tooNarrow = narrow();
-      if (tooNarrow && window.innerWidth >= 760) { h.classList.add("compact"); tooNarrow = narrow(); if (tooNarrow) h.classList.remove("compact"); }
+      if (tooNarrow && window.innerWidth >= 760) { h.classList.add("compact"); tooNarrow = narrow(); }
+      if (tooNarrow && window.innerWidth >= 760 && menu) {
+        more.hidden = false;
+        const items = () => [...nav.children].filter((x) => x.tagName === "A");
+        while (tooNarrow && items().length > 4) {
+          const list = items(), pick = [...list].reverse().find((a) => !a.classList.contains("active")) || list[list.length - 1];
+          menu.insertBefore(pick, menu.firstChild);
+          tooNarrow = narrow();
+        }
+        if (tooNarrow) { [...menu.children].forEach((a) => nav.insertBefore(a, more)); more.hidden = true; }
+        // keep the links in their original order inside the menu
+        [...menu.children].sort((x, y) => NAV_ORDER(x) - NAV_ORDER(y)).forEach((a) => menu.appendChild(a));
+        if (menu.querySelector(".active")) mb.classList.add("active"); else mb.classList.remove("active");
+      }
+      if (tooNarrow) h.classList.remove("compact");
       h.classList.toggle("collapsed", tooNarrow);
       if (!tooNarrow) document.body.classList.remove("nav-open");
     };
+    const NAV_ORDER = (a) => NAV.findIndex((n) => a.getAttribute("href") === ROOT + n.href);
     check();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
     let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(check, 80); });

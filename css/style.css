@@ -917,3 +917,24 @@ html.in-app .app-badges, html.in-app .lp-app, html.in-app .nav a[href$="app.html
   .jn-b.app { flex: 1 1 100%; flex-direction: row; text-align: left; padding: 8px 12px 8px 8px; gap: 10px; }
   .jn-b.app .ex { display: inline; }
 }
+
+/* "More ▾" menu: links that do not fit on desktop */
+.nav-more { position: relative; }
+.nav-more[hidden] { display: none; }
+.more-btn { display: flex; align-items: center; gap: 7px; color: #dfe7ff; font: 500 14px var(--font-head); padding: 9px 14px; border-radius: 999px;
+  background: transparent; border: 0; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.more-btn:hover, .nav-more.open .more-btn { background: rgba(255,255,255,.1); color: #fff; }
+.more-btn.active { background: var(--yellow); color: var(--navy-900); font-weight: 600; }
+.more-btn .cv { font-size: 10px; transition: transform .2s; }
+.nav-more.open .more-btn .cv { transform: rotate(180deg); }
+.site-header.compact .more-btn { padding: 8px 9px; gap: 5px; }
+.site-header.compact .more-btn > .fa-ellipsis { display: none; }
+.more-menu { position: absolute; top: calc(100% + 10px); right: 0; min-width: 210px; padding: 8px; border-radius: 16px; background: #fff;
+  box-shadow: 0 18px 40px rgba(7,21,56,.28), 0 0 0 1px rgba(7,21,56,.06); display: grid; gap: 2px; z-index: 80;
+  opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility .18s; }
+.nav-more.open .more-menu { opacity: 1; visibility: visible; transform: none; }
+.main-nav .more-menu a, .site-header.compact .main-nav .more-menu a { color: var(--navy-900); padding: 10px 12px; border-radius: 10px; font-weight: 500; gap: 10px; }
+.main-nav .more-menu a > i { display: inline-block !important; width: 18px; text-align: center; color: #7c5cff; }
+.main-nav .more-menu a:hover { background: #f1f4ff; color: var(--navy-900); }
+.main-nav .more-menu a.active { background: var(--yellow); color: var(--navy-900); }
+.main-nav .more-menu a.active > i { color: var(--navy-900); }
