@@ -662,7 +662,6 @@
     { k: "study", href: "study.html", icon: "fa-book-open" },
     { k: "es", href: "es.html", icon: "fa-user-tie" },
     { k: "dashboard", href: "dashboard.html", icon: "fa-gauge-high" },
-    { k: "reviews", href: "reviews.html", icon: "fa-star" },
     { k: "about", href: "about.html", icon: "fa-circle-info" },
     { k: "app", href: "app.html", icon: "fa-mobile-screen-button" }
   ];
@@ -712,7 +711,7 @@
       foot.outerHTML =
         '<footer class="site-footer"><div class="f-copy">© 2019 - ' + Math.max(2026, new Date().getFullYear()) + " <b>COPA MCQ</b>. " + t("footerRights") +
         '<br><span class="f-dev">Developed &amp; Designed by : <b>Sanjay Rathod</b> (CI - COPA)</span></div>' +
-        '<nav class="f-links" aria-label="Footer"><a href="' + ROOT + 'about.html">' + t("about") + '</a><a href="' + ROOT + 'privacy.html">Privacy Policy</a><a href="' + ROOT + 'terms.html">Terms</a><a href="' + ROOT + 'admin.html"><i class="fa-solid fa-user-shield"></i> Admin</a><a href="' + ROOT + 'about.html#contact">' + t("contact") + "</a></nav>" +
+        '<nav class="f-links" aria-label="Footer"><a href="' + ROOT + 'about.html">' + t("about") + '</a><a href="' + ROOT + 'reviews.html">' + t("reviews") + '</a><a href="' + ROOT + 'privacy.html">Privacy Policy</a><a href="' + ROOT + 'terms.html">Terms</a><a href="' + ROOT + 'admin.html"><i class="fa-solid fa-user-shield"></i> Admin</a><a href="' + ROOT + 'about.html#contact">' + t("contact") + "</a></nav>" +
         appBadges(false, "f-app") +
         '<div class="socials">' + (function () { const c = socialCfg(); return SOC.filter((x) => c[x[0]]).map((x) => '<a class="' + SC[x[0]] + '" href="' + esc(c[x[0]]) + '" target="_blank" rel="noopener" aria-label="' + x[1] + '"><i class="fa-brands fa-' + x[0] + '"></i></a>').join(""); })() + "</div></footer>";
     }
